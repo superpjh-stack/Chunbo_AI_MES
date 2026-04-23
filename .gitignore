@@ -1,0 +1,83 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.env/
+*.egg-info/
+dist/
+build/
+*.whl
+model_artifacts/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test coverage
+coverage/
+.nyc_output/
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# Temp
+tmp/
+temp/
+
+# DB
+*.sqlite
+*.db
+
+# Certificates
+*.pem
+*.crt
+*.key
+*.p12
+
+# Env backups
+*.env.bak
+.env.bak
+
+# Large binary documents
+*.pdf
+*.docx
+*.xlsx
+*.pptx
+
+# bkit internal
+.bkit/
+.claude/

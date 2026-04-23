@@ -1,0 +1,14 @@
+# RS-485 / Modbus RTU
+pymodbus==3.6.9
+
+# OPC-UA
+asyncua==1.1.5
+
+# MQTT
+paho-mqtt==2.1.0
+
+# HTTP (바코드 REST 전송)
+requests==2.32.3
+
+# 설정 파일
+PyYAML==6.0.1

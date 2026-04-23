@@ -1,0 +1,108 @@
+edge:
+  id: "chunbo-edge-01"
+  location: "사무실 1층"
+  firmware_version: "1.0.0"
+
+mqtt:
+  host: "mqtt.chunbo-mes.internal"
+  port: 8883
+  tls: true
+  ca_cert: "/etc/ssl/chunbo/ca.crt"
+  client_cert: "/etc/ssl/chunbo/edge.crt"
+  client_key: "/etc/ssl/chunbo/edge.key"
+  username: "edge-collector"
+  password: "${MQTT_PASSWORD}"
+  keepalive: 60
+  reconnect_delay: 5
+
+rs485:
+  port: "/dev/ttyUSB0"
+  baudrate: 9600
+  bytesize: 8
+  parity: "N"
+  stopbits: 1
+  timeout: 1.0
+  devices:
+    # 온도조절기 3대 (냉동실-1, 냉동실-2, 급동실)
+    - id: "temp-freezer-1"
+      slave_id: 1
+      type: "temperature_controller"
+      zone: "냉동실-1"
+      registers:
+        temperature: 0x0000      # 현재 온도 (×0.1 ℃)
+        setpoint: 0x0001         # 설정 온도
+        alarm: 0x0100            # 알람 상태 비트
+      interval: 30
+    - id: "temp-freezer-2"
+      slave_id: 2
+      type: "temperature_controller"
+      zone: "냉동실-2"
+      registers:
+        temperature: 0x0000
+        setpoint: 0x0001
+        alarm: 0x0100
+      interval: 30
+    - id: "temp-quickfreeze"
+      slave_id: 3
+      type: "temperature_controller"
+      zone: "급동실"
+      registers:
+        temperature: 0x0000
+        setpoint: 0x0001
+        alarm: 0x0100
+      interval: 30
+    # 금속검출기
+    - id: "metal-detector-01"
+      slave_id: 4
+      type: "metal_detector"
+      registers:
+        status: 0x0000           # 0=정상, 1=금속검출, 2=기기이상
+        pass_count: 0x0001       # 통과 카운트
+        reject_count: 0x0002     # 불량 카운트
+      interval: 1                # 폴링 주기 1초 (이벤트 감지용)
+
+opcua:
+  server_url: "opc.tcp://192.168.1.100:4840"
+  security_mode: "None"          # 공장 내 폐쇄망 (추후 Sign으로 변경 가능)
+  timeout: 10
+  reconnect_delay: 10
+  devices:
+    - id: "packaging-machine-01"
+      name: "열성형 포장기"
+      nodes:
+        packaging_count:
+          node_id: "ns=2;i=1001"
+          description: "포장 카운트"
+          interval: 5
+        machine_status:
+          node_id: "ns=2;i=1002"
+          description: "기계 상태 (0=정지, 1=운전, 2=이상)"
+          interval: 10
+        production_speed:
+          node_id: "ns=2;i=1003"
+          description: "생산 속도 (ppm)"
+          interval: 10
+        fault_code:
+          node_id: "ns=2;i=1004"
+          description: "고장 코드"
+          interval: 10
+
+buffer:
+  db_path: "/var/lib/chunbo-edge/buffer.db"
+  max_size_mb: 1024              # 1GB 제한
+  retention_days: 7
+  retry_interval: 5              # 재시도 주기 (초)
+  max_retry_rate: 100            # 복구 시 최대 재전송 속도 (records/sec)
+
+alarm:
+  temperature:
+    min: -40.0
+    max: 40.0
+    deviation_threshold: 5.0    # 설정값 대비 이탈 허용 범위 (℃)
+  heartbeat_interval: 60
+
+logging:
+  level: "INFO"
+  file: "/var/log/chunbo-edge/collector.log"
+  max_bytes: 10485760            # 10MB
+  backup_count: 5

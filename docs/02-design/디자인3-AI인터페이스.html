@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>천보수산 AI MES - ChunboAI 인터페이스</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sidebar-bg: #1a1a2e;
+    --sidebar-hover: #16213e;
+    --sidebar-active: #0f3460;
+    --accent-cyan: #00b4d8;
+    --accent-blue: #0077b6;
+    --accent-purple: #7b2d8b;
+    --ai-bubble-start: #00b4d8;
+    --ai-bubble-end: #0077b6;
+    --user-bubble: #e9ecef;
+    --bg-main: #f0f4f8;
+    --bg-white: #ffffff;
+    --text-dark: #1a1a2e;
+    --text-mid: #495057;
+    --text-light: #868e96;
+    --border: #dee2e6;
+    --success: #2ecc71;
+    --warning: #f39c12;
+    --danger: #e74c3c;
+    --info: #3498db;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 20px rgba(0,0,0,0.12);
+  }
+
+  body {
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg-main);
+    color: var(--text-dark);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP NAV ── */
+  .top-nav {
+    background: var(--sidebar-bg);
+    color: #fff;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .top-nav .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .top-nav .brand .ai-badge {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .top-nav .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .top-nav .nav-tab {
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .top-nav .nav-tab:hover { background: var(--sidebar-hover); color: #fff; }
+  .top-nav .nav-tab.active {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: #fff;
+  }
+  .top-nav .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 6px var(--success);
+    animation: pulse 2s infinite;
+    display: inline-block;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* ── MAIN AREA ── */
+  .main-area {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; width: 100%; height: 100%; }
+  .screen.active { display: flex; }
+
+  /* ═══════════════════════════════════════════
+     SCREEN 1: AI CHAT
+  ═══════════════════════════════════════════ */
+  .chat-layout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Sidebar */
+  .chat-sidebar {
+    width: 260px;
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 20px 16px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-header h3 {
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .new-chat-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: #fff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.2s;
+  }
+  .new-chat-btn:hover { opacity: 0.85; }
+
+  .quick-questions {
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .quick-questions h4 {
+    color: rgba(255,255,255,0.4);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+  .quick-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    margin-bottom: 5px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .quick-btn:hover {
+    background: var(--sidebar-active);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+  .quick-btn .q-icon { font-size: 14px; flex-shrink: 0; }
+
+  .chat-history-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+  }
+  .chat-history-list h4 {
+    color: rgba(255,255,255,0.4);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+  .history-item {
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+  .history-item.active-hist { background: var(--sidebar-active); color: #fff; }
+  .history-date {
+    font-size: 10px;
+    color: rgba(255,255,255,0.25);
+    padding: 10px 10px 4px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ai-avatar-sm {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .ai-info { flex: 1; }
+  .ai-info .ai-name { color: #fff; font-size: 12px; font-weight: 600; }
+  .ai-info .ai-status { color: var(--success); font-size: 11px; display: flex; align-items: center; gap: 4px; }
+
+  /* Chat Main */
+  .chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-white);
+    overflow: hidden;
+  }
+  .chat-header {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: var(--bg-white);
+  }
+  .chat-header .ch-left { display: flex; align-items: center; gap: 12px; }
+  .chat-header .ai-avatar-lg {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .chat-header .ai-title { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+  .chat-header .ai-subtitle { font-size: 12px; color: var(--text-light); }
+  .chat-header .ch-right { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 34px; height: 34px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+    color: var(--text-mid);
+  }
+  .icon-btn:hover { background: var(--bg-main); border-color: var(--accent-cyan); }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: #f8fafc;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+  /* Message bubbles */
+  .msg-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    max-width: 85%;
+  }
+  .msg-row.user-row { flex-direction: row-reverse; margin-left: auto; }
+  .msg-row.ai-row { margin-right: auto; }
+
+  .msg-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .msg-avatar.ai-av { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); }
+  .msg-avatar.user-av { background: #adb5bd; color: #fff; }
+
+  .msg-bubble-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .user-row .msg-bubble-wrap { align-items: flex-end; }
+  .ai-row .msg-bubble-wrap { align-items: flex-start; }
+
+  .msg-meta { font-size: 11px; color: var(--text-light); padding: 0 4px; }
+
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+  .ai-bubble {
+    background: linear-gradient(135deg, #e8f8fc, #ddeeff);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-bottom-left-radius: 4px;
+    color: var(--text-dark);
+  }
+  .user-bubble {
+    background: var(--user-bubble);
+    border-bottom-right-radius: 4px;
+    color: var(--text-dark);
+  }
+
+  /* Data cards embedded in AI responses */
+  .data-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .data-card-header {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: #f8fafc;
+    padding: 7px 12px;
+    text-align: left;
+    font-size: 11px;
+    color: var(--text-light);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    color: var(--text-mid);
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #f8f9ff; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-success { background: #d4edda; color: #155724; }
+  .badge-danger { background: #f8d7da; color: #721c24; }
+  .badge-warning { background: #fff3cd; color: #856404; }
+  .badge-info { background: #cce5ff; color: #004085; }
+  .num-highlight { font-size: 18px; font-weight: 700; color: var(--accent-blue); }
+  .stat-row { display: flex; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
+  .stat-item { flex: 1; min-width: 80px; text-align: center; }
+  .stat-item .s-val { font-size: 20px; font-weight: 700; color: var(--accent-blue); }
+  .stat-item .s-label { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+  .stat-item .s-val.danger { color: var(--danger); }
+  .stat-item .s-val.success { color: var(--success); }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #e8f8fc, #ddeeff);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    width: fit-content;
+  }
+  .typing-dots { display: flex; gap: 4px; }
+  .typing-dots span {
+    width: 6px; height: 6px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    animation: typing 1.4s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+  .typing-text { font-size: 12px; color: var(--text-light); }
+
+  /* Chat input */
+  .chat-input-area {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-white);
+    flex-shrink: 0;
+  }
+  .input-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 8px 8px 16px;
+    transition: border-color 0.2s;
+  }
+  .input-wrapper:focus-within { border-color: var(--accent-cyan); background: #fff; }
+  .chat-textarea {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-dark);
+    resize: none;
+    min-height: 22px;
+    max-height: 120px;
+    outline: none;
+    line-height: 1.5;
+  }
+  .chat-textarea::placeholder { color: var(--text-light); }
+  .send-btn {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: opacity 0.2s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:active { transform: scale(0.95); }
+  .input-hint { font-size: 11px; color: var(--text-light); margin-top: 6px; text-align: center; }
+
+  /* ═══════════════════════════════════════════
+     SCREEN 2: SALTING AI
+  ═══════════════════════════════════════════ */
+  #screen2 { background: var(--bg-main); flex-direction: column; overflow-y: auto; }
+  .salting-layout {
+    display: flex;
+    gap: 20px;
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .salting-input-panel {
+    width: 320px;
+    flex-shrink: 0;
+  }
+  .salting-result-panel { flex: 1; }
+
+  .panel-card {
+    background: var(--bg-white);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel-card-header {
+    background: var(--sidebar-bg);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .panel-card-body { padding: 20px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  .form-select, .form-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-dark);
+    background: var(--bg-white);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-select:focus, .form-input:focus { border-color: var(--accent-cyan); }
+
+  .size-btns { display: flex; gap: 6px; }
+  .size-btn {
+    flex: 1;
+    padding: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-white);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--text-mid);
+  }
+  .size-btn.selected {
+    border-color: var(--accent-cyan);
+    background: linear-gradient(135deg, #e8f8fc, #ddeeff);
+    color: var(--accent-blue);
+  }
+  .size-btn:hover:not(.selected) { border-color: #adb5bd; }
+
+  .analyze-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .analyze-btn:hover { opacity: 0.85; }
+  .analyze-btn:active { transform: scale(0.98); }
+
+  /* Result cards */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .result-metric {
+    background: var(--bg-white);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    border-top: 3px solid var(--accent-cyan);
+    transition: transform 0.2s;
+  }
+  .result-metric:hover { transform: translateY(-2px); }
+  .result-metric .rm-icon { font-size: 24px; margin-bottom: 6px; }
+  .result-metric .rm-val { font-size: 28px; font-weight: 800; color: var(--accent-blue); }
+  .result-metric .rm-unit { font-size: 13px; color: var(--text-light); }
+  .result-metric .rm-label { font-size: 12px; color: var(--text-mid); margin-top: 4px; font-weight: 600; }
+
+  .grade-card {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    color: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .grade-badge {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .grade-info .grade-label { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+  .grade-info .grade-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .grade-info .grade-desc { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.5; }
+
+  .confidence-bar-wrap { margin-bottom: 16px; }
+  .confidence-bar-wrap label { font-size: 12px; font-weight: 600; color: var(--text-mid); display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .confidence-bar { height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+  .confidence-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); border-radius: 4px; transition: width 0.6s ease; }
+
+  .work-order-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity 0.2s;
+    margin-bottom: 14px;
+  }
+  .work-order-btn:hover { opacity: 0.85; }
+
+  .similar-cases { }
+  .case-item {
+    background: var(--bg-white);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .case-item .ci-left { color: var(--text-mid); }
+  .case-item .ci-right { color: var(--text-light); font-size: 12px; }
+
+  /* ═══════════════════════════════════════════
+     SCREEN 3: DAILY BRIEFING
+  ═══════════════════════════════════════════ */
+  #screen3 {
+    background: var(--bg-main);
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .briefing-layout {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+    width: 100%;
+  }
+  .briefing-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .briefing-top h2 { font-size: 20px; font-weight: 800; color: var(--text-dark); }
+  .date-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .date-nav-btn {
+    width: 30px; height: 30px;
+    border: 1px solid var(--border);
+    background: var(--bg-white);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .date-nav-btn:hover { border-color: var(--accent-cyan); }
+  .date-display {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dark);
+    padding: 4px 14px;
+    background: var(--bg-white);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  /* AI Summary box */
+  .ai-summary-box {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-summary-box::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: rgba(0,180,216,0.15);
+    border-radius: 50%;
+  }
+  .ai-summary-box .ai-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,180,216,0.25);
+    color: var(--accent-cyan);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .ai-summary-box .summary-title { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .ai-summary-box .summary-lines { }
+  .summary-line {
+    color: rgba(255,255,255,0.8);
+    font-size: 13px;
+    line-height: 1.7;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .summary-line::before { content: '▸'; color: var(--accent-cyan); flex-shrink: 0; }
+
+  /* KPI row */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--bg-white);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .kpi-card .kpi-icon { font-size: 22px; margin-bottom: 6px; }
+  .kpi-card .kpi-val { font-size: 24px; font-weight: 800; color: var(--accent-blue); }
+  .kpi-card .kpi-sub { font-size: 11px; color: var(--text-light); }
+  .kpi-card .kpi-label { font-size: 12px; color: var(--text-mid); font-weight: 600; margin-top: 2px; }
+  .kpi-card .kpi-trend { font-size: 11px; margin-top: 4px; }
+  .trend-up { color: var(--success); }
+  .trend-down { color: var(--danger); }
+
+  /* Detail sections */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .detail-section { background: var(--bg-white); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+  .detail-section h3 { font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .dr-label { color: var(--text-mid); }
+  .detail-row .dr-val { font-weight: 600; color: var(--text-dark); }
+  .detail-row .dr-val.good { color: var(--success); }
+  .detail-row .dr-val.bad { color: var(--danger); }
+
+  /* Alert box */
+  .alert-section { margin-bottom: 20px; }
+  .alert-box {
+    border-radius: 12px;
+    padding: 16px 20px;
+    border: 2px solid;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .alert-box.danger { background: #fff5f5; border-color: var(--danger); }
+  .alert-box.warning { background: #fffbf0; border-color: var(--warning); }
+  .alert-box.none { background: #f0fff4; border-color: var(--success); }
+  .alert-box .ab-icon { font-size: 22px; flex-shrink: 0; }
+  .alert-box .ab-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .alert-box.danger .ab-title { color: var(--danger); }
+  .alert-box.warning .ab-title { color: var(--warning); }
+  .alert-box.none .ab-title { color: var(--success); }
+  .alert-box .ab-desc { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+  /* Tomorrow tips */
+  .tomorrow-box {
+    background: linear-gradient(135deg, #f8f9ff, #eef2ff);
+    border: 1px solid rgba(0,119,182,0.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+  }
+  .tomorrow-box h3 { font-size: 13px; font-weight: 700; color: var(--accent-blue); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .tip-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-mid); margin-bottom: 6px; line-height: 1.5; }
+  .tip-item::before { content: '💡'; flex-shrink: 0; }
+
+  /* ═══════════════════════════════════════════
+     SCREEN 4: ALERTS
+  ═══════════════════════════════════════════ */
+  #screen4 { background: var(--bg-main); flex-direction: column; overflow: hidden; }
+  .alerts-layout {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .alerts-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .alerts-header {
+    padding: 16px 24px;
+    background: var(--bg-white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  .alerts-header h2 { font-size: 17px; font-weight: 800; color: var(--text-dark); }
+  .alert-filter-btns { display: flex; gap: 6px; }
+  .filter-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-mid);
+  }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--accent-cyan); color: var(--accent-blue); background: #e8f8fc; }
+  .filter-btn.active-all { border-color: var(--accent-cyan); background: var(--accent-cyan); color: #fff; }
+
+  .alert-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 12px;
+    min-width: 180px;
+  }
+  .alert-search input {
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    color: var(--text-dark);
+    width: 100%;
+  }
+  .alert-search input::placeholder { color: var(--text-light); }
+
+  .alert-stats {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-white);
+    flex-shrink: 0;
+  }
+  .alert-stat {
+    flex: 1;
+    padding: 10px 14px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .alert-stat:last-child { border-right: none; }
+  .alert-stat .as-num { font-size: 20px; font-weight: 800; }
+  .alert-stat .as-label { font-size: 11px; color: var(--text-light); }
+  .as-num.urgent { color: var(--danger); }
+  .as-num.caution { color: var(--warning); }
+  .as-num.info-c { color: var(--info); }
+  .as-num.total { color: var(--text-dark); }
+
+  .alert-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .alert-list::-webkit-scrollbar { width: 4px; }
+  .alert-list::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+  .alert-item {
+    background: var(--bg-white);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-left: 4px solid;
+    transition: all 0.3s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .alert-item.urgent { border-color: var(--danger); }
+  .alert-item.caution { border-color: var(--warning); }
+  .alert-item.info { border-color: var(--info); }
+  .alert-item.resolving {
+    opacity: 0;
+    transform: translateX(30px) scale(0.95);
+    transition: all 0.4s ease;
+  }
+
+  .alert-type-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .alert-type-icon.urgent { background: #fff0f0; }
+  .alert-type-icon.caution { background: #fff9e6; }
+  .alert-type-icon.info { background: #e8f4ff; }
+
+  .alert-content { flex: 1; }
+  .alert-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .alert-title { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+  .severity-badge {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .severity-badge.urgent { background: #fee2e2; color: #b91c1c; }
+  .severity-badge.caution { background: #fef3c7; color: #92400e; }
+  .severity-badge.info { background: #dbeafe; color: #1e40af; }
+  .alert-desc { font-size: 13px; color: var(--text-mid); margin-bottom: 4px; line-height: 1.5; }
+  .alert-meta { font-size: 11px; color: var(--text-light); display: flex; gap: 10px; }
+  .alert-meta span { display: flex; align-items: center; gap: 3px; }
+
+  .resolve-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-white);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-mid);
+    white-space: nowrap;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .resolve-btn:hover { border-color: var(--success); color: var(--success); background: #f0fff4; }
+
+  /* Alerts sidebar history */
+  .alerts-sidebar {
+    width: 260px;
+    background: var(--bg-white);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .as-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  .as-history { flex: 1; overflow-y: auto; padding: 12px; }
+  .hist-item {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--text-mid);
+    background: #fafafa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hist-item .hi-icon { font-size: 14px; }
+  .hist-item .hi-text { flex: 1; line-height: 1.4; }
+  .hist-item .hi-time { font-size: 10px; color: var(--text-light); white-space: nowrap; }
+  .hist-done { color: var(--success) !important; font-weight: 600; }
+
+  /* ═══════════════════════════════════════════
+     RESPONSIVE
+  ═══════════════════════════════════════════ */
+  @media (max-width: 900px) {
+    .chat-sidebar { width: 200px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .detail-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .salting-layout { flex-direction: column; }
+    .salting-input-panel { width: 100%; }
+    .alerts-sidebar { display: none; }
+  }
+  @media (max-width: 640px) {
+    .chat-sidebar { display: none; }
+    .top-nav .nav-tab { padding: 6px 10px; font-size: 12px; }
+    .salting-layout { padding: 12px; }
+    .briefing-layout { padding: 12px; }
+    .alert-stats { flex-wrap: wrap; }
+  }
+
+  /* Utility */
+  .text-right { text-align: right; }
+  .mt-12 { margin-top: 12px; }
+  .mt-6 { margin-top: 6px; }
+  .progress-track { height: 6px; background: #e9ecef; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+  .progress-fill.good { background: var(--success); }
+  .progress-fill.warn { background: var(--warning); }
+  .progress-fill.bad { background: var(--danger); }
+  .progress-fill.info { background: var(--info); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--text-dark);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 9999;
+    animation: toastIn 0.3s ease;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="brand">
+    <span>🐟</span>
+    <span>천보수산 AI MES</span>
+    <span class="ai-badge">ChunboAI</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchScreen(1, this)">💬 AI 채팅</button>
+    <button class="nav-tab" onclick="switchScreen(2, this)">🧂 염장 최적화</button>
+    <button class="nav-tab" onclick="switchScreen(3, this)">📋 일일 브리핑</button>
+    <button class="nav-tab" onclick="switchScreen(4, this)">🔔 이상 감지</button>
+  </div>
+  <div class="status-bar">
+    <span class="status-dot"></span>
+    <span>AI 정상 운영 중</span>
+    <span>|</span>
+    <span id="current-time">--:--:--</span>
+  </div>
+</nav>
+
+<!-- MAIN AREA -->
+<div class="main-area">
+
+  <!-- ===================== SCREEN 1: CHAT ===================== -->
+  <div class="screen active" id="screen1">
+    <div class="chat-layout">
+      <!-- Sidebar -->
+      <aside class="chat-sidebar">
+        <div class="sidebar-header">
+          <h3>대화 관리</h3>
+          <button class="new-chat-btn" onclick="newChat()">
+            <span>✏️</span> 새 대화 시작
+          </button>
+        </div>
+
+        <div class="quick-questions">
+          <h4>빠른 질문</h4>
+          <button class="quick-btn" onclick="sendQuick('오늘 현황 요약해줘')">
+            <span class="q-icon">📊</span> 오늘 현황 요약
+          </button>
+          <button class="quick-btn" onclick="sendQuick('냉동실 온도 이탈 확인해줘')">
+            <span class="q-icon">🌡️</span> 온도 이탈 확인
+          </button>
+          <button class="quick-btn" onclick="sendQuick('최적 염장 조건 추천해줘')">
+            <span class="q-icon">🧂</span> 염장 조건 추천
+          </button>
+          <button class="quick-btn" onclick="sendQuick('납기 위험 LOT 알려줘')">
+            <span class="q-icon">⚠️</span> 납기 위험 LOT
+          </button>
+          <button class="quick-btn" onclick="sendQuick('오늘 금속검출 현황 알려줘')">
+            <span class="q-icon">🔍</span> 금속검출 현황
+          </button>
+        </div>
+
+        <div class="chat-history-list">
+          <h4>대화 이력</h4>
+          <div class="history-date">오늘</div>
+          <div class="history-item active-hist">📊 오늘 입고 현황 질의</div>
+          <div class="history-item">🌡️ 냉동실 온도 점검</div>
+          <div class="history-date">어제</div>
+          <div class="history-item">🧂 굴비 염장 최적화</div>
+          <div class="history-item">⚠️ LOT-2024-089 납기 확인</div>
+          <div class="history-item">📋 일일 품질 보고서</div>
+          <div class="history-date">이번 주</div>
+          <div class="history-item">🔍 금속검출 불합격 원인</div>
+          <div class="history-item">📈 생산량 추이 분석</div>
+          <div class="history-item">🐟 조기 가공 조건</div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="ai-avatar-sm">🤖</div>
+          <div class="ai-info">
+            <div class="ai-name">천보 AI v2.1</div>
+            <div class="ai-status"><span class="status-dot" style="width:6px;height:6px;"></span> 온라인</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Chat main -->
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="ch-left">
+            <div class="ai-avatar-lg">🤖</div>
+            <div>
+              <div class="ai-title">천보 AI (ChunboAI)</div>
+              <div class="ai-subtitle">생산·재고·품질 데이터 기반 AI 어시스턴트 · RAG 엔진 활성화</div>
+            </div>
+          </div>
+          <div class="ch-right">
+            <button class="icon-btn" title="대화 내보내기">📤</button>
+            <button class="icon-btn" title="설정">⚙️</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <!-- Welcome message -->
+          <div class="msg-row ai-row">
+            <div class="msg-avatar ai-av">🤖</div>
+            <div class="msg-bubble-wrap">
+              <div class="msg-meta">천보 AI · 방금 전</div>
+              <div class="msg-bubble ai-bubble">
+                안녕하세요! 저는 천보수산 AI 어시스턴트입니다. 🐟<br><br>
+                <strong>생산 현황, 품질 데이터, 재고, 염장 조건</strong> 등 무엇이든 물어보세요.<br>
+                빠른 질문 버튼을 눌러도 바로 조회할 수 있습니다.
+                <div class="data-card">
+                  <div class="data-card-header">📈 오늘의 공정 현황 (2026-04-20 기준)</div>
+                  <div class="stat-row">
+                    <div class="stat-item"><div class="s-val success">94.2%</div><div class="s-label">생산 달성률</div></div>
+                    <div class="stat-item"><div class="s-val">1,840kg</div><div class="s-label">오늘 생산량</div></div>
+                    <div class="stat-item"><div class="s-val danger">2건</div><div class="s-label">이상 감지</div></div>
+                    <div class="stat-item"><div class="s-val success">98.6%</div><div class="s-label">품질 합격률</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="input-wrapper">
+            <textarea class="chat-textarea" id="chatInput" placeholder="질문을 입력하세요... (예: 오늘 금속검출 불합격 있었어?)" rows="1" onkeydown="handleKeydown(event)" oninput="autoResize(this)"></textarea>
+            <button class="send-btn" onclick="sendMessage()" id="sendBtn">▶</button>
+          </div>
+          <div class="input-hint">Enter: 전송 · Shift+Enter: 줄바꿈 · HACCP 기준서 · 작업표준서 · 공정 이력 · 품질 데이터 학습 완료</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /screen1 -->
+
+  <!-- ===================== SCREEN 2: SALTING ===================== -->
+  <div class="screen" id="screen2">
+    <div class="salting-layout">
+      <!-- Input Panel -->
+      <div class="salting-input-panel">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <span>🧂</span>
+            <span>염장 조건 입력</span>
+          </div>
+          <div class="panel-card-body">
+            <div class="form-group">
+              <label class="form-label">원물 종류</label>
+              <select class="form-select" id="fishType" onchange="updateSaltRecommendation()">
+                <option value="gulbi">굴비 (참조기)</option>
+                <option value="jogi">조기 (기타)</option>
+                <option value="eel">장어</option>
+                <option value="crab">꽃게</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">원물 크기</label>
+              <div class="size-btns">
+                <button class="size-btn" onclick="selectSize('소', this)">소</button>
+                <button class="size-btn selected" onclick="selectSize('중', this)">중</button>
+                <button class="size-btn" onclick="selectSize('대', this)">대</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">수분 함량 (%)</label>
+              <input type="number" class="form-input" id="moistureLevel" value="72" min="60" max="85" onchange="updateSaltRecommendation()" oninput="updateSaltRecommendation()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">원산지</label>
+              <select class="form-select" id="fishOrigin" onchange="updateSaltRecommendation()">
+                <option value="yeonpyeong">연평도</option>
+                <option value="mokpo">목포</option>
+                <option value="boryeong">보령</option>
+                <option value="china">중국산</option>
+                <option value="norway">노르웨이산</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">현재 기온 (°C)</label>
+              <input type="number" class="form-input" id="temperature" value="18" min="-5" max="35" onchange="updateSaltRecommendation()" oninput="updateSaltRecommendation()">
+            </div>
+            <button class="analyze-btn" onclick="runAnalysis()">
+              <span>🤖</span> AI 분석 실행
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="salting-result-panel">
+        <!-- Grade card -->
+        <div class="grade-card" id="gradeCard">
+          <div class="grade-badge" id="gradeBadge">상</div>
+          <div class="grade-info">
+            <div class="grade-label">예상 품질 등급</div>
+            <div class="grade-title" id="gradeTitle">최상급 (1등급) 예상</div>
+            <div class="grade-desc" id="gradeDesc">현재 입력 조건 기준으로 최상급 굴비 품질이 예상됩니다. HACCP 기준 완전 충족 예상.</div>
+          </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="result-grid">
+          <div class="result-metric">
+            <div class="rm-icon">🧂</div>
+            <div class="rm-val" id="saltConc">23.5</div>
+            <div class="rm-unit">%</div>
+            <div class="rm-label">추천 염도</div>
+          </div>
+          <div class="result-metric">
+            <div class="rm-icon">⏱️</div>
+            <div class="rm-val" id="saltTime">18</div>
+            <div class="rm-unit">시간</div>
+            <div class="rm-label">최적 염장 시간</div>
+          </div>
+          <div class="result-metric">
+            <div class="rm-icon">🌡️</div>
+            <div class="rm-val" id="saltTemp">4~6</div>
+            <div class="rm-unit">°C</div>
+            <div class="rm-label">염장 온도 범위</div>
+          </div>
+          <div class="result-metric">
+            <div class="rm-icon">📊</div>
+            <div class="rm-val" id="saltRatio">1:1.2</div>
+            <div class="rm-unit"></div>
+            <div class="rm-label">원물:소금 비율</div>
+          </div>
+        </div>
+
+        <!-- Confidence -->
+        <div class="confidence-bar-wrap">
+          <label>
+            <span>AI 신뢰도 스코어</span>
+            <span id="confidenceVal" style="color:var(--accent-blue);font-weight:700;">92%</span>
+          </label>
+          <div class="confidence-bar">
+            <div class="confidence-fill" id="confidenceFill" style="width:92%"></div>
+          </div>
+        </div>
+
+        <!-- Work order -->
+        <button class="work-order-btn" onclick="generateWorkOrder()">
+          📄 작업지시서 자동 생성
+        </button>
+
+        <!-- Similar cases -->
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <span>📁</span>
+            <span>과거 유사 케이스 참조</span>
+          </div>
+          <div class="panel-card-body" id="similarCases">
+            <div class="case-item">
+              <div class="ci-left">
+                <strong>LOT-2025-0312</strong> · 굴비 중(연평도) · 염도 23% / 18h<br>
+                <span style="font-size:11px;color:var(--text-light)">품질 등급: 상 · 합격률 100%</span>
+              </div>
+              <div class="ci-right">유사도 97%</div>
+            </div>
+            <div class="case-item">
+              <div class="ci-left">
+                <strong>LOT-2025-0287</strong> · 굴비 중(연평도) · 염도 24% / 20h<br>
+                <span style="font-size:11px;color:var(--text-light)">품질 등급: 상 · 합격률 100%</span>
+              </div>
+              <div class="ci-right">유사도 91%</div>
+            </div>
+            <div class="case-item">
+              <div class="ci-left">
+                <strong>LOT-2025-0241</strong> · 굴비 중(목포) · 염도 22.5% / 17h<br>
+                <span style="font-size:11px;color:var(--text-light)">품질 등급: 중 · 합격률 98%</span>
+              </div>
+              <div class="ci-right">유사도 85%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /screen2 -->
+
+  <!-- ===================== SCREEN 3: BRIEFING ===================== -->
+  <div class="screen" id="screen3">
+    <div class="briefing-layout">
+      <div class="briefing-top">
+        <h2>📋 일일 공정 브리핑</h2>
+        <div class="date-selector">
+          <button class="date-nav-btn" onclick="changeDate(-1)">◀</button>
+          <div class="date-display" id="briefingDate">2026-04-20 (월)</div>
+          <button class="date-nav-btn" onclick="changeDate(1)">▶</button>
+          <button class="analyze-btn" style="width:auto;padding:7px 16px;font-size:13px;" onclick="showToast('📋 리포트를 PDF로 출력합니다...')">
+            📥 PDF 출력
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Summary -->
+      <div class="ai-summary-box">
+        <div class="ai-chip">🤖 AI 자동 생성 요약</div>
+        <div class="summary-title">오늘의 공정 요약 (2026-04-20)</div>
+        <div class="summary-lines">
+          <div class="summary-line">생산 목표 대비 <strong>94.2%</strong> 달성 (목표 1,950kg / 실적 1,840kg). 오후 설비 점검으로 가공라인 2호기 30분 중단.</div>
+          <div class="summary-line">품질 합격률 <strong>98.6%</strong> 유지. 금속검출 1건 불합격 (LOT-2026-0114, 조기 중물) → 해당 LOT 격리 완료.</div>
+          <div class="summary-line">냉동실 3호 온도 <strong>이탈 감지</strong> (-15.2°C, 기준 -18°C 이하). 즉시 조치 완료, 이상 재고 재검 예정.</div>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon">📦</div>
+          <div class="kpi-val">12건</div>
+          <div class="kpi-label">오늘 입고</div>
+          <div class="kpi-sub">합격률 100%</div>
+          <div class="kpi-trend trend-up">▲ 전일比 +3건</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🏭</div>
+          <div class="kpi-val">94.2%</div>
+          <div class="kpi-label">생산 달성률</div>
+          <div class="kpi-sub">1,840 / 1,950kg</div>
+          <div class="kpi-trend trend-down">▼ 전일比 -2.1%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-val">98.6%</div>
+          <div class="kpi-label">품질 합격률</div>
+          <div class="kpi-sub">불량 1건/72건</div>
+          <div class="kpi-trend trend-up">▲ 전일比 +0.4%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🚚</div>
+          <div class="kpi-val">18건</div>
+          <div class="kpi-label">출하 완료</div>
+          <div class="kpi-sub">납기 준수율 100%</div>
+          <div class="kpi-trend trend-up">▲ 전일比 +5건</div>
+        </div>
+      </div>
+
+      <!-- Detail sections -->
+      <div class="detail-grid">
+        <div class="detail-section">
+          <h3>📦 입고 현황</h3>
+          <div class="detail-row"><span class="dr-label">총 입고 건수</span><span class="dr-val">12건 (4,280kg)</span></div>
+          <div class="detail-row"><span class="dr-label">합격 건수</span><span class="dr-val good">12건 (100%)</span></div>
+          <div class="detail-row"><span class="dr-label">굴비 (연평도)</span><span class="dr-val">1,800kg</span></div>
+          <div class="detail-row"><span class="dr-label">조기 (목포)</span><span class="dr-val">1,560kg</span></div>
+          <div class="detail-row"><span class="dr-label">장어 (완도)</span><span class="dr-val">620kg</span></div>
+          <div class="detail-row"><span class="dr-label">꽃게 (보령)</span><span class="dr-val">300kg</span></div>
+        </div>
+        <div class="detail-section">
+          <h3>🏭 생산 현황</h3>
+          <div class="detail-row"><span class="dr-label">목표 생산량</span><span class="dr-val">1,950kg</span></div>
+          <div class="detail-row"><span class="dr-label">실제 생산량</span><span class="dr-val">1,840kg</span></div>
+          <div class="detail-row"><span class="dr-label">달성률</span><span class="dr-val good">94.2%</span></div>
+          <div class="detail-row"><span class="dr-label">가공 LOT 수</span><span class="dr-val">8 LOT</span></div>
+          <div class="detail-row"><span class="dr-label">설비 가동률</span><span class="dr-val">91.3%</span></div>
+          <div class="detail-row"><span class="dr-label">비가동 사유</span><span class="dr-val bad">설비 점검 30분</span></div>
+        </div>
+        <div class="detail-section">
+          <h3>🔍 품질 검사 결과</h3>
+          <div class="detail-row"><span class="dr-label">총 검사 건수</span><span class="dr-val">72건</span></div>
+          <div class="detail-row"><span class="dr-label">합격 건수</span><span class="dr-val good">71건 (98.6%)</span></div>
+          <div class="detail-row"><span class="dr-label">불합격 건수</span><span class="dr-val bad">1건 (금속검출)</span></div>
+          <div class="detail-row"><span class="dr-label">불합격 LOT</span><span class="dr-val bad">LOT-2026-0114</span></div>
+          <div class="detail-row"><span class="dr-label">염도 기준 적합</span><span class="dr-val good">100%</span></div>
+          <div class="detail-row"><span class="dr-label">중량 기준 적합</span><span class="dr-val good">100%</span></div>
+        </div>
+        <div class="detail-section">
+          <h3>🚚 출하 현황</h3>
+          <div class="detail-row"><span class="dr-label">출하 완료 건수</span><span class="dr-val">18건</span></div>
+          <div class="detail-row"><span class="dr-label">납기 준수율</span><span class="dr-val good">100%</span></div>
+          <div class="detail-row"><span class="dr-label">출하 중량</span><span class="dr-val">2,140kg</span></div>
+          <div class="detail-row"><span class="dr-label">납기 지연 위험 LOT</span><span class="dr-val good">0건</span></div>
+          <div class="detail-row"><span class="dr-label">익일 출하 예정</span><span class="dr-val">14건</span></div>
+          <div class="detail-row"><span class="dr-label">가장 빠른 납기</span><span class="dr-val">04-21 09:00</span></div>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert-section">
+        <div class="alert-box danger">
+          <div class="ab-icon">🚨</div>
+          <div>
+            <div class="ab-title">이상 감지 발생 (2건)</div>
+            <div class="ab-desc">
+              ① <strong>냉동실 3호 온도 이탈</strong> — 기준 -18°C 이하 / 실측 -15.2°C (14:23 발생, 15:10 조치 완료)<br>
+              ② <strong>금속검출 불합격</strong> — LOT-2026-0114 (조기 중물) / Fe 3.2mm 이물 검출, 해당 LOT 전량 격리 및 재검 예정
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tomorrow tips -->
+      <div class="tomorrow-box">
+        <h3>🤖 AI 내일 주의사항 추천</h3>
+        <div class="tip-item">냉동실 3호 재검 실시 후 정상 확인 시 재입고. 온도 이력 기록 첨부 필수.</div>
+        <div class="tip-item">LOT-2026-0114 금속검출 재검 예정 — 검출 원인 설비 점검 권장 (세절기 날 마모 의심).</div>
+        <div class="tip-item">내일 굴비 입고 예정 2,100kg — 연평도산, 염장 준비 완료 요망. 추천 염도 23~24%.</div>
+        <div class="tip-item">가공라인 2호기 정기 점검 일정 (04-22) 전 윤활유 보충 권장.</div>
+      </div>
+    </div>
+  </div><!-- /screen3 -->
+
+  <!-- ===================== SCREEN 4: ALERTS ===================== -->
+  <div class="screen" id="screen4">
+    <div class="alerts-layout">
+      <div class="alerts-main">
+        <div class="alerts-header">
+          <h2>🔔 이상 감지 알림</h2>
+          <div class="alert-filter-btns">
+            <button class="filter-btn active-all" onclick="filterAlerts('all', this)">전체</button>
+            <button class="filter-btn" onclick="filterAlerts('urgent', this)" style="color:var(--danger);border-color:var(--danger);">🔴 긴급</button>
+            <button class="filter-btn" onclick="filterAlerts('caution', this)" style="color:var(--warning);border-color:var(--warning);">🟡 주의</button>
+            <button class="filter-btn" onclick="filterAlerts('info', this)" style="color:var(--info);border-color:var(--info);">🔵 정보</button>
+          </div>
+          <div class="alert-search">
+            <span>🔍</span>
+            <input type="text" placeholder="알림 검색..." oninput="searchAlerts(this.value)">
+          </div>
+        </div>
+
+        <div class="alert-stats">
+          <div class="alert-stat"><div class="as-num total" id="statTotal">6</div><div class="as-label">전체 알림</div></div>
+          <div class="alert-stat"><div class="as-num urgent" id="statUrgent">2</div><div class="as-label">긴급</div></div>
+          <div class="alert-stat"><div class="as-num caution" id="statCaution">3</div><div class="as-label">주의</div></div>
+          <div class="alert-stat"><div class="as-num info-c" id="statInfo">1</div><div class="as-label">정보</div></div>
+        </div>
+
+        <div class="alert-list" id="alertList">
+
+          <div class="alert-item urgent" data-type="urgent" data-id="1">
+            <div class="alert-type-icon urgent">🌡️</div>
+            <div class="alert-content">
+              <div class="alert-top">
+                <span class="alert-title">냉동실 3호 온도 이탈</span>
+                <span class="severity-badge urgent">🔴 긴급</span>
+              </div>
+              <div class="alert-desc">현재 온도 <strong>-15.2°C</strong> — 기준치 -18°C 이하 위반. 보관 중인 굴비 LOT 240kg 품질 영향 가능성 있음.</div>
+              <div class="alert-meta">
+                <span>🕐 14:23</span>
+                <span>📍 냉동창고 3호실</span>
+                <span>🏷️ 온도관리</span>
+              </div>
+            </div>
+            <button class="resolve-btn" onclick="resolveAlert(this, 1)">✓ 조치 완료</button>
+          </div>
+
+          <div class="alert-item urgent" data-type="urgent" data-id="2">
+            <div class="alert-type-icon urgent">🔍</div>
+            <div class="alert-content">
+              <div class="alert-top">
+                <span class="alert-title">금속검출 불합격 발생</span>
+                <span class="severity-badge urgent">🔴 긴급</span>
+              </div>
+              <div class="alert-desc">LOT-2026-0114 (조기 중물 320kg) 금속검출 불합격. <strong>Fe 이물 3.2mm</strong> 검출. 즉시 격리 및 원인 조사 필요.</div>
+              <div class="alert-meta">
+                <span>🕐 11:47</span>
+                <span>📍 품질검사실</span>
+                <span>🏷️ 금속이물</span>
+              </div>
+            </div>
+            <button class="resolve-btn" onclick="resolveAlert(this, 2)">✓ 조치 완료</button>
+          </div>
+
+          <div class="alert-item caution" data-type="caution" data-id="3">
+            <div class="alert-type-icon caution">⚙️</div>
+            <div class="alert-content">
+              <div class="alert-top">
+                <span class="alert-title">가공라인 2호기 진동 이상</span>
+                <span class="severity-badge caution">🟡 주의</span>
+              </div>
+              <div class="alert-desc">세절기 진동 수치 <strong>8.2mm/s</strong> (기준 6.0mm/s 이하). 베어링 마모 가능성. 다음 정기 점검 시 우선 확인 요망.</div>
+              <div class="alert-meta">
+                <span>🕐 09:15</span>
+                <span>📍 가공라인 2호</span>
+                <span>🏷️ 설비이상</span>
+              </div>
+            </div>
+            <button class="resolve-btn" onclick="resolveAlert(this, 3)">✓ 조치 완료</button>
+          </div>
+
+          <div class="alert-item caution" data-type="caution" data-id="4">
+            <div class="alert-type-icon caution">📦</div>
+            <div class="alert-content">
+              <div class="alert-top">
+                <span class="alert-title">납기 위험 LOT 감지</span>
+                <span class="severity-badge caution">🟡 주의</span>
+              </div>
+              <div class="alert-desc">LOT-2026-0108 (굴비 선물세트 5kg×100개) 출하 예정일 <strong>04-21 09:00</strong>. 현재 포장 완료율 67% — 야간 잔업 필요.</div>
+              <div class="alert-meta">
+                <span>🕐 08:30</span>
+                <span>📍 포장라인</span>
+                <span>🏷️ 납기관리</span>
+              </div>
+            </div>
+            <button class="resolve-btn" onclick="resolveAlert(this, 4)">✓ 조치 완료</button>
+          </div>
+
+          <div class="alert-item caution" data-type="caution" data-id="5">
+            <div class="alert-type-icon caution">🧂</div>
+            <div class="alert-content">
+              <div class="alert-top">
+                <span class="alert-title">염도 측정값 편차 주의</span>
+                <span class="severity-badge caution">🟡 주의</span>
+              </div>
+              <div class="alert-desc">LOT-2026-0115 염도 측정 결과 <strong>19.8%</strong> — 목표 범위 21~25% 하한 미달. 추가 염장 처리 후 재측정 필요.</div>
+              <div class="alert-meta">
+                <span>🕐 13:55</span>
+                <span>📍 염장실</span>
+                <span>🏷️ 품질관리</span>
+              </div>
+            </div>
+            <button class="resolve-btn" onclick="resolveAlert(this, 5)">✓ 조치 완료</button>
+          </div>
+
+          <div class="alert-item info" data-type="info" data-id="6">
+            <div class="alert-type-icon info">📋</div>
+            <div class="alert-content">
+              <div class="alert-top">
+                <span class="alert-title">일일 HACCP 점검 완료</span>
+                <span class="severity-badge info">🔵 정보</span>
+              </div>
+              <div class="alert-desc">오늘 HACCP CCP 모니터링 기록 완료. 모든 CCP 기준 충족. 기록지 자동 저장 완료.</div>
+              <div class="alert-meta">
+                <span>🕐 17:00</span>
+                <span>📍 전 공정</span>
+                <span>🏷️ HACCP</span>
+              </div>
+            </div>
+            <button class="resolve-btn" onclick="resolveAlert(this, 6)">✓ 확인</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Sidebar history -->
+      <div class="alerts-sidebar">
+        <div class="as-header">📁 조치 완료 이력 (오늘)</div>
+        <div class="as-history" id="resolvedHistory">
+          <div class="hist-item">
+            <span class="hi-icon">🌡️</span>
+            <div class="hi-text"><span class="hist-done">✓ 냉동실 1호 온도 복구</span><br>조치: 냉각기 재가동</div>
+            <span class="hi-time">08:14</span>
+          </div>
+          <div class="hist-item">
+            <span class="hi-icon">⚙️</span>
+            <div class="hi-text"><span class="hist-done">✓ 세척라인 압력 이상</span><br>조치: 필터 교체</div>
+            <span class="hi-time">07:42</span>
+          </div>
+          <div class="hist-item">
+            <span class="hi-icon">📦</span>
+            <div class="hi-text"><span class="hist-done">✓ 재고 수량 불일치</span><br>조치: 실사 후 수정</div>
+            <span class="hi-time">07:10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /screen4 -->
+
+</div><!-- /main-area -->
+
+
+<script>
+// ── TIME ──
+function updateTime() {
+  const now = new Date();
+  document.getElementById('current-time').textContent = now.toLocaleTimeString('ko-KR');
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// ── TABS ──
+function switchScreen(num, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen' + num).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── TOAST ──
+function showToast(msg, duration = 3000) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(10px)'; t.style.transition = 'all 0.3s'; setTimeout(() => t.remove(), 300); }, duration);
+}
+
+// ════════════════════════════════════════
+// SCREEN 1: CHAT
+// ════════════════════════════════════════
+const AI_RESPONSES = [
+  {
+    keywords: ['현황', '요약', '오늘'],
+    text: '오늘 2026년 4월 20일 천보수산 공정 현황을 요약해 드립니다.',
+    card: {
+      title: '📊 오늘의 공정 현황 요약',
+      type: 'stats',
+      stats: [
+        { val: '94.2%', label: '생산 달성률', cls: 'success' },
+        { val: '1,840kg', label: '생산량' },
+        { val: '98.6%', label: '품질 합격률', cls: 'success' },
+        { val: '2건', label: '이상 감지', cls: 'danger' }
+      ],
+      extra: '⚠️ 냉동실 3호 온도 이탈(조치 완료), LOT-2026-0114 금속검출 불합격(격리 완료)'
+    }
+  },
+  {
+    keywords: ['온도', '냉동', '냉장', '이탈'],
+    text: '냉동실 온도 현황을 확인했습니다. 3호실에서 이탈이 발생했으나 조치 완료됐습니다.',
+    card: {
+      title: '🌡️ 냉동·냉장 온도 현황',
+      type: 'table',
+      headers: ['구역', '기준온도', '현재온도', '상태'],
+      rows: [
+        ['냉동실 1호', '-18°C 이하', '-19.3°C', 'ok'],
+        ['냉동실 2호', '-18°C 이하', '-18.7°C', 'ok'],
+        ['냉동실 3호', '-18°C 이하', '-18.1°C', 'ok-prev'],
+        ['냉장실 1호', '0~5°C', '3.2°C', 'ok'],
+        ['염장실', '4~8°C', '5.8°C', 'ok']
+      ]
+    }
+  },
+  {
+    keywords: ['금속', '검출', '불합격', '이물'],
+    text: '오늘 금속검출 검사 결과를 확인했습니다.',
+    card: {
+      title: '🔍 금속검출 검사 현황 (2026-04-20)',
+      type: 'table',
+      headers: ['LOT번호', '품목', '중량', '결과', '비고'],
+      rows: [
+        ['LOT-2026-0110', '굴비', '280kg', 'ok', '합격'],
+        ['LOT-2026-0111', '굴비', '310kg', 'ok', '합격'],
+        ['LOT-2026-0112', '조기', '240kg', 'ok', '합격'],
+        ['LOT-2026-0113', '장어', '180kg', 'ok', '합격'],
+        ['LOT-2026-0114', '조기', '320kg', 'bad', 'Fe 3.2mm 검출 → 격리'],
+        ['LOT-2026-0115', '굴비', '350kg', 'ok', '합격']
+      ]
+    }
+  },
+  {
+    keywords: ['염장', '조건', '추천', '염도'],
+    text: '굴비(중물, 연평도산) 기준 최적 염장 조건을 추천해 드립니다. HACCP 기준서 및 최근 3개월 품질 이력 분석 결과입니다.',
+    card: {
+      title: '🧂 AI 염장 조건 추천 (굴비 중물 기준)',
+      type: 'stats',
+      stats: [
+        { val: '23.5%', label: '추천 염도' },
+        { val: '18h', label: '염장 시간' },
+        { val: '4~6°C', label: '염장 온도' },
+        { val: '92%', label: 'AI 신뢰도' }
+      ],
+      extra: '💡 원물 수분함량 72~75% 기준. 기온 18°C 고려 시 실내 온도 관리 필수.'
+    }
+  },
+  {
+    keywords: ['납기', 'LOT', '위험', '지연'],
+    text: '현재 납기 위험 LOT을 확인했습니다. 즉각적인 조치가 필요한 항목이 있습니다.',
+    card: {
+      title: '⚠️ 납기 위험 LOT 현황',
+      type: 'table',
+      headers: ['LOT번호', '품목', '납기일', '완료율', '위험도'],
+      rows: [
+        ['LOT-2026-0108', '굴비 선물세트', '04-21 09:00', '67%', 'bad'],
+        ['LOT-2026-0109', '조기 포장', '04-22 14:00', '82%', 'warn'],
+        ['LOT-2026-0106', '장어 진공팩', '04-23 10:00', '91%', 'ok']
+      ]
+    }
+  },
+  {
+    keywords: ['입고', '원료', '수산물'],
+    text: '오늘 입고 현황을 조회했습니다.',
+    card: {
+      title: '📦 오늘 입고 현황 (2026-04-20)',
+      type: 'table',
+      headers: ['품목', '원산지', '수량', '합격 여부'],
+      rows: [
+        ['굴비 (참조기)', '연평도', '1,800kg', 'ok'],
+        ['조기 (기타)', '목포', '1,560kg', 'ok'],
+        ['장어', '완도', '620kg', 'ok'],
+        ['꽃게', '보령', '300kg', 'ok']
+      ]
+    }
+  }
+];
+
+const DEFAULT_RESPONSE = {
+  text: '죄송합니다. 해당 질문에 대한 정보를 데이터베이스에서 찾고 있습니다. 보다 구체적으로 질문해 주시면 더 정확한 답변을 드릴 수 있습니다.\n\n예시: "오늘 금속검출 불합격 있었어?", "냉동실 온도 괜찮아?", "최적 염장 조건 추천해줘"',
+  card: null
+};
+
+let isTyping = false;
+
+function getTimeStr() {
+  return new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function newChat() {
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML = `
+    <div class="msg-row ai-row">
+      <div class="msg-avatar ai-av">🤖</div>
+      <div class="msg-bubble-wrap">
+        <div class="msg-meta">천보 AI · ${getTimeStr()}</div>
+        <div class="msg-bubble ai-bubble">새 대화를 시작합니다. 무엇이든 물어보세요! 🐟</div>
+      </div>
+    </div>`;
+  showToast('새 대화가 시작됐습니다.');
+}
+
+function buildCardHTML(card) {
+  if (!card) return '';
+  let html = `<div class="data-card"><div class="data-card-header">${card.title}</div>`;
+  if (card.type === 'stats') {
+    html += '<div class="stat-row">';
+    card.stats.forEach(s => {
+      html += `<div class="stat-item"><div class="s-val ${s.cls||''}">${s.val}</div><div class="s-label">${s.label}</div></div>`;
+    });
+    html += '</div>';
+    if (card.extra) html += `<div style="padding:8px 14px 12px;font-size:12px;color:var(--text-mid);border-top:1px solid var(--border);">${card.extra}</div>`;
+  } else if (card.type === 'table') {
+    html += '<table class="data-table"><thead><tr>';
+    card.headers.forEach(h => { html += `<th>${h}</th>`; });
+    html += '</tr></thead><tbody>';
+    card.rows.forEach(row => {
+      html += '<tr>';
+      row.forEach((cell, i) => {
+        if (i === row.length - 1 && (cell === 'ok' || cell === 'bad' || cell === 'warn' || cell === 'ok-prev')) {
+          const map = {
+            'ok': ['badge-success', '✅ 정상'],
+            'ok-prev': ['badge-warning', '⚠️ 복구됨'],
+            'bad': ['badge-danger', '❌ 불합격'],
+            'warn': ['badge-warning', '⚠️ 주의']
+          };
+          const [cls, label] = map[cell] || ['badge-info', cell];
+          html += `<td><span class="badge ${cls}">${label}</span></td>`;
+        } else if (cell === 'ok' || cell === 'bad' || cell === 'warn') {
+          const map2 = { ok: ['badge-success', '✅ 정상'], bad: ['badge-danger', '❌ 위험'], warn: ['badge-warning', '⚠️ 주의'] };
+          const [cls2, label2] = map2[cell];
+          html += `<td><span class="badge ${cls2}">${label2}</span></td>`;
+        } else {
+          html += `<td>${cell}</td>`;
+        }
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function addMessage(role, text, card) {
+  const msgs = document.getElementById('chatMessages');
+  const isAI = role === 'ai';
+  const div = document.createElement('div');
+  div.className = `msg-row ${isAI ? 'ai' : 'user'}-row`;
+
+  const textFormatted = text.replace(/\n/g, '<br>');
+  const cardHtml = isAI ? buildCardHTML(card) : '';
+
+  div.innerHTML = `
+    <div class="msg-avatar ${isAI ? 'ai' : 'user'}-av">${isAI ? '🤖' : '👤'}</div>
+    <div class="msg-bubble-wrap">
+      <div class="msg-meta">${isAI ? '천보 AI' : '나'} · ${getTimeStr()}</div>
+      <div class="msg-bubble ${isAI ? 'ai' : 'user'}-bubble">
+        ${textFormatted}${cardHtml}
+      </div>
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTypingIndicator() {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg-row ai-row';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <div class="msg-avatar ai-av">🤖</div>
+    <div class="msg-bubble-wrap">
+      <div class="typing-indicator">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        <span class="typing-text">분석 중...</span>
+      </div>
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function findResponse(query) {
+  const q = query.toLowerCase();
+  for (const r of AI_RESPONSES) {
+    if (r.keywords.some(k => q.includes(k))) return r;
+  }
+  return DEFAULT_RESPONSE;
+}
+
+function sendMessage() {
+  if (isTyping) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage('user', text, null);
+  input.value = '';
+  input.style.height = 'auto';
+
+  isTyping = true;
+  document.getElementById('sendBtn').style.opacity = '0.4';
+  showTypingIndicator();
+
+  const delay = 800 + Math.random() * 1200;
+  setTimeout(() => {
+    removeTypingIndicator();
+    const resp = findResponse(text);
+    addMessage('ai', resp.text, resp.card);
+    isTyping = false;
+    document.getElementById('sendBtn').style.opacity = '1';
+  }, delay);
+}
+
+function sendQuick(question) {
+  const input = document.getElementById('chatInput');
+  input.value = question;
+  sendMessage();
+  // Switch to chat tab if not active
+  const chatTab = document.querySelector('.nav-tab');
+  if (!chatTab.classList.contains('active')) {
+    switchScreen(1, chatTab);
+  }
+}
+
+// ════════════════════════════════════════
+// SCREEN 2: SALTING
+// ════════════════════════════════════════
+const SALT_DATA = {
+  gulbi: { base: 23.5, time: 18, temp: '4~6', ratio: '1:1.2', grade: '상', gradeTitle: '최상급 (1등급) 예상', gradeDesc: '연평도산 굴비 기준 최적 조건. HACCP 기준 완전 충족 예상.', confidence: 92 },
+  jogi:  { base: 21.0, time: 15, temp: '3~5', ratio: '1:1.1', grade: '상', gradeTitle: '1등급 예상', gradeDesc: '조기 특성상 염장 시간이 짧습니다. 과염 주의 필요.', confidence: 88 },
+  eel:   { base: 18.5, time: 12, temp: '5~8', ratio: '1:0.9', grade: '중', gradeTitle: '2등급 예상', gradeDesc: '장어는 지방 함량이 높아 염도 조절에 주의가 필요합니다.', confidence: 79 },
+  crab:  { base: 25.0, time: 24, temp: '2~4', ratio: '1:1.5', grade: '상', gradeTitle: '최상급 예상', gradeDesc: '꽃게는 저온·고염 장시간 염장이 최적. 냉장 보관 필수.', confidence: 85 }
+};
+
+let selectedSize = '중';
+
+function selectSize(size, btn) {
+  selectedSize = size;
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateSaltRecommendation();
+}
+
+function updateSaltRecommendation() {
+  const type = document.getElementById('fishType').value;
+  const moisture = parseFloat(document.getElementById('moistureLevel').value) || 72;
+  const temp = parseFloat(document.getElementById('temperature').value) || 18;
+  const data = { ...SALT_DATA[type] };
+
+  // Adjust based on size
+  const sizeAdj = { 소: -1.5, 중: 0, 대: 2.0 };
+  const timeAdj = { 소: -3, 중: 0, 대: 4 };
+  data.base += (sizeAdj[selectedSize] || 0);
+  data.time += (timeAdj[selectedSize] || 0);
+
+  // Adjust based on moisture (higher moisture → more salt)
+  if (moisture > 75) { data.base += 1.0; data.confidence -= 3; }
+  if (moisture < 68) { data.base -= 1.0; data.confidence += 2; }
+
+  // Adjust based on temperature (higher temp → less time, more risk)
+  if (temp > 25) { data.time -= 2; data.confidence -= 5; data.grade = '중'; }
+  if (temp < 10) { data.time += 3; }
+
+  data.base = Math.max(15, Math.min(35, data.base));
+  data.time = Math.max(6, Math.min(48, data.time));
+  data.confidence = Math.max(60, Math.min(99, data.confidence));
+
+  document.getElementById('saltConc').textContent = data.base.toFixed(1);
+  document.getElementById('saltTime').textContent = data.time;
+  document.getElementById('saltTemp').textContent = data.temp;
+  document.getElementById('saltRatio').textContent = data.ratio;
+  document.getElementById('gradeBadge').textContent = data.grade;
+  document.getElementById('gradeTitle').textContent = data.gradeTitle;
+  document.getElementById('gradeDesc').textContent = data.gradeDesc;
+  document.getElementById('confidenceVal').textContent = data.confidence + '%';
+  document.getElementById('confidenceFill').style.width = data.confidence + '%';
+}
+
+function runAnalysis() {
+  const btn = document.querySelector('.analyze-btn');
+  btn.textContent = '🔄 분석 중...';
+  btn.disabled = true;
+  setTimeout(() => {
+    updateSaltRecommendation();
+    btn.innerHTML = '<span>🤖</span> AI 분석 실행';
+    btn.disabled = false;
+    showToast('✅ AI 분석 완료. 추천 조건이 업데이트되었습니다.');
+  }, 1200);
+}
+
+function generateWorkOrder() {
+  const type = document.getElementById('fishType').options[document.getElementById('fishType').selectedIndex].text;
+  const salt = document.getElementById('saltConc').textContent;
+  const time = document.getElementById('saltTime').textContent;
+  showToast(`📄 작업지시서 생성 완료: ${type} / 염도 ${salt}% / ${time}h`);
+}
+
+// ════════════════════════════════════════
+// SCREEN 3: BRIEFING
+// ════════════════════════════════════════
+let briefingDayOffset = 0;
+const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+function changeDate(delta) {
+  briefingDayOffset += delta;
+  const base = new Date('2026-04-20');
+  base.setDate(base.getDate() + briefingDayOffset);
+  const yy = base.getFullYear();
+  const mm = String(base.getMonth()+1).padStart(2,'0');
+  const dd = String(base.getDate()).padStart(2,'0');
+  const dayName = DAYS_KO[base.getDay()];
+  document.getElementById('briefingDate').textContent = `${yy}-${mm}-${dd} (${dayName})`;
+  showToast(`📋 ${yy}-${mm}-${dd} 브리핑 로드 중...`);
+}
+
+// ════════════════════════════════════════
+// SCREEN 4: ALERTS
+// ════════════════════════════════════════
+let alertCount = { total: 6, urgent: 2, caution: 3, info: 1 };
+
+function resolveAlert(btn, id) {
+  const item = btn.closest('.alert-item');
+  const title = item.querySelector('.alert-title').textContent;
+  const type = item.dataset.type;
+  const icon = item.querySelector('.alert-type-icon').textContent.trim();
+
+  // Animate out
+  item.classList.add('resolving');
+  btn.disabled = true;
+  btn.textContent = '처리 중...';
+
+  setTimeout(() => {
+    item.style.display = 'none';
+
+    // Update counts
+    alertCount.total--;
+    if (type === 'urgent') alertCount.urgent--;
+    else if (type === 'caution') alertCount.caution--;
+    else alertCount.info--;
+
+    document.getElementById('statTotal').textContent = alertCount.total;
+    document.getElementById('statUrgent').textContent = alertCount.urgent;
+    document.getElementById('statCaution').textContent = alertCount.caution;
+    document.getElementById('statInfo').textContent = alertCount.info;
+
+    // Add to resolved history
+    const hist = document.getElementById('resolvedHistory');
+    const now = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    const histItem = document.createElement('div');
+    histItem.className = 'hist-item';
+    histItem.innerHTML = `<span class="hi-icon">${icon}</span><div class="hi-text"><span class="hist-done">✓ ${title}</span><br>조치 완료 처리됨</div><span class="hi-time">${now}</span>`;
+    hist.insertBefore(histItem, hist.firstChild);
+
+    showToast(`✅ "${title}" 조치 완료 처리됐습니다.`);
+  }, 400);
+}
+
+function filterAlerts(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('active-all', 'active'); });
+  if (type === 'all') btn.classList.add('active-all'); else btn.classList.add('active');
+
+  document.querySelectorAll('.alert-item').forEach(item => {
+    if (item.style.display === 'none') return; // already resolved
+    if (type === 'all') item.style.display = '';
+    else item.style.display = item.dataset.type === type ? '' : 'none';
+  });
+}
+
+function searchAlerts(query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll('.alert-item').forEach(item => {
+    if (item.style.display === 'none' && !query) return;
+    const text = item.textContent.toLowerCase();
+    item.style.display = (!query || text.includes(q)) ? '' : 'none';
+  });
+}
+
+// Init
+updateSaltRecommendation();
+</script>
+</body>
+</html>

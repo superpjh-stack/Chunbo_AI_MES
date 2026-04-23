@@ -1,0 +1,48 @@
+[tool.poetry]
+name = "chunbo-ai"
+version = "1.0.0"
+description = "천보수산 AI API - 염장최적화 + RAG Agent"
+authors = ["Chunbo MES Team"]
+python = "^3.11"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.115.0"
+uvicorn = { extras = ["standard"], version = "^0.32.0" }
+pydantic = "^2.9.0"
+pydantic-settings = "^2.6.0"
+sqlalchemy = { extras = ["asyncio"], version = "^2.0.0" }
+aiomysql = "^0.2.0"
+influxdb-client = { extras = ["async"], version = "^1.47.0" }
+xgboost = "^2.1.0"
+scikit-learn = "^1.5.0"
+pandas = "^2.2.0"
+numpy = "^2.1.0"
+openai = "^1.54.0"
+chromadb = "^0.5.0"
+python-multipart = "^0.0.12"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.24.0"
+httpx = "^0.27.0"
+black = "^24.10.0"
+isort = "^5.13.0"
+mypy = "^1.13.0"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

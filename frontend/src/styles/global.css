@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  background: #D4E4D8;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 5px; height: 5px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: #CBD5E1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+/* ── Ant Design overrides ──────────────────────────────────────── */
+
+/* Table — remove zebra stripe, clean header */
+.ant-table-thead > tr > th {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 500 !important;
+  font-size: 11px !important;
+}
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid #F3F4F6 !important;
+}
+.ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+/* Card — clean header */
+.ant-card-head {
+  border-bottom: 1px solid #F3F4F6 !important;
+  min-height: 48px !important;
+  padding: 0 20px !important;
+}
+.ant-card-head-title {
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  color: #111827 !important;
+}
+.ant-card-body {
+  padding: 16px 20px !important;
+}
+
+/* Tabs — clean underline style */
+.ant-tabs-nav::before {
+  border-bottom: 1px solid #F3F4F6 !important;
+}
+.ant-tabs-tab {
+  font-size: 13px !important;
+  padding: 10px 0 !important;
+}
+
+/* Menu — remove bg on non-selected hover */
+.ant-menu-light .ant-menu-item {
+  margin-inline: 8px !important;
+  width: calc(100% - 16px) !important;
+}
+
+/* Progress bar */
+.ant-progress-inner {
+  background: #F3F4F6 !important;
+}
+
+/* Statistic title */
+.ant-statistic-title {
+  font-size: 12px !important;
+  color: #6B7280 !important;
+  margin-bottom: 6px !important;
+}

@@ -1,0 +1,127 @@
+version: "3.9"
+
+services:
+  # ── 데이터베이스 ──────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: chunbo-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: chunbo_mes
+      MYSQL_USER: mes_user
+      MYSQL_PASSWORD: mes_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: chunbo-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  influxdb:
+    image: influxdb:2.7-alpine
+    container_name: chunbo-influxdb
+    restart: unless-stopped
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: adminpassword
+      DOCKER_INFLUXDB_INIT_ORG: chunbo
+      DOCKER_INFLUXDB_INIT_BUCKET: chunbo_realtime
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: chunbo-dev-token-2026
+    ports:
+      - "8086:8086"
+    volumes:
+      - influx_data:/var/lib/influxdb2
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: chunbo-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  # ── 애플리케이션 ──────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../infra/docker/backend/Dockerfile
+    container_name: chunbo-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: chunbo_mes
+      DB_USER: mes_user
+      DB_PASSWORD: mes_password
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev-jwt-secret-change-in-prod
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend/src:/app/src
+
+  backend-ai:
+    build:
+      context: ./backend-ai
+      dockerfile: ../infra/docker/backend-ai/Dockerfile
+    container_name: chunbo-ai
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      ENV: development
+      MYSQL_URL: mysql+aiomysql://mes_user:mes_password@mysql:3306/chunbo_mes
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_TOKEN: chunbo-dev-token-2026
+      INFLUXDB_ORG: chunbo
+      INFLUXDB_BUCKET: chunbo_realtime
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../infra/docker/frontend/Dockerfile
+    container_name: chunbo-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: http://localhost:3000/api/v1
+    volumes:
+      - ./frontend/src:/app/src
+    command: pnpm dev --host
+
+volumes:
+  mysql_data:
+  redis_data:
+  influx_data:

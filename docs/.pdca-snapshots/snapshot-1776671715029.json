@@ -1,0 +1,718 @@
+{
+  "timestamp": "2026-04-20T07:55:15.027Z",
+  "reason": "compaction",
+  "status": {
+    "version": "2.0",
+    "lastUpdated": "2026-04-20T07:53:09.033Z",
+    "activeFeatures": [
+      "publisher",
+      "buffer",
+      "config",
+      "backend",
+      "processor",
+      "collector",
+      "middleware",
+      "routes",
+      "chunbo-edge-collector",
+      "db",
+      "styles",
+      "api",
+      "frontend",
+      "layout",
+      "입고-재고-출하-AI Gap Analysis",
+      "backend-ai",
+      "core",
+      "v1",
+      "endpoints",
+      "devices"
+    ],
+    "primaryFeature": "publisher",
+    "features": {
+      "publisher": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:17:14.767Z",
+          "lastUpdated": "2026-04-20T07:20:27.057Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\chunbo-edge-collector\\publisher\\__init__.py"
+      },
+      "buffer": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:17:36.728Z",
+          "lastUpdated": "2026-04-20T07:20:29.965Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\chunbo-edge-collector\\buffer\\__init__.py"
+      },
+      "config": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:17:39.694Z",
+          "lastUpdated": "2026-04-20T07:18:14.107Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend\\src\\config\\redis.js"
+      },
+      "backend": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:18:22.269Z",
+          "lastUpdated": "2026-04-20T07:52:31.920Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend\\src\\controllers\\incoming.controller.js"
+      },
+      "processor": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:18:27.058Z",
+          "lastUpdated": "2026-04-20T07:25:40.074Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\chunbo-edge-collector\\processor\\data_normalizer.py"
+      },
+      "collector": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:18:59.743Z",
+          "lastUpdated": "2026-04-20T07:52:12.646Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\edge-collector\\collector\\main.py"
+      },
+      "middleware": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:18:59.837Z",
+          "lastUpdated": "2026-04-20T07:19:17.101Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend\\src\\middleware\\validate.js"
+      },
+      "routes": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:19:45.488Z",
+          "lastUpdated": "2026-04-20T07:24:37.136Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend\\src\\routes\\ai.routes.js"
+      },
+      "chunbo-edge-collector": {
+        "phase": "completed",
+        "phaseNumber": 5,
+        "matchRate": 100,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {
+          "analysis": "docs/03-analysis/edge-collector.analysis.md",
+          "report": "docs/04-report/edge-collector.report.md"
+        },
+        "timestamps": {
+          "started": "2026-04-20T07:20:05.939Z",
+          "lastUpdated": "2026-04-20T07:55:00.000Z",
+          "completedAt": "2026-04-20T07:55:00.000Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\chunbo-edge-collector\\main.py"
+      },
+      "db": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:25:47.622Z",
+          "lastUpdated": "2026-04-20T07:25:47.622Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend\\src\\db\\migrate.js"
+      },
+      "styles": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:48:29.992Z",
+          "lastUpdated": "2026-04-20T07:48:29.993Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\frontend\\src\\styles\\theme.ts"
+      },
+      "api": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:48:31.977Z",
+          "lastUpdated": "2026-04-20T07:48:31.977Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\frontend\\src\\shared\\api\\client.ts"
+      },
+      "frontend": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:48:34.497Z",
+          "lastUpdated": "2026-04-20T07:53:09.033Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\frontend\\vite.config.ts"
+      },
+      "layout": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:49:19.346Z",
+          "lastUpdated": "2026-04-20T07:49:19.346Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\frontend\\src\\shared\\components\\layout\\MainLayout.tsx"
+      },
+      "입고-재고-출하-AI Gap Analysis": {
+        "phase": "act",
+        "phaseNumber": 5,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:50:12.514Z",
+          "lastUpdated": "2026-04-20T07:50:12.515Z"
+        },
+        "previousPhase": "check",
+        "autoAdvanced": true
+      },
+      "backend-ai": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:50:47.127Z",
+          "lastUpdated": "2026-04-20T07:50:47.127Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend-ai\\app\\main.py"
+      },
+      "core": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:50:50.295Z",
+          "lastUpdated": "2026-04-20T07:50:50.295Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend-ai\\app\\core\\config.py"
+      },
+      "v1": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:50:51.821Z",
+          "lastUpdated": "2026-04-20T07:50:51.821Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend-ai\\app\\api\\v1\\router.py"
+      },
+      "endpoints": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:50:58.376Z",
+          "lastUpdated": "2026-04-20T07:51:01.455Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\backend-ai\\app\\api\\v1\\endpoints\\briefing.py"
+      },
+      "devices": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-04-20T07:52:18.193Z",
+          "lastUpdated": "2026-04-20T07:52:27.440Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\Chunbo_AI_MES\\edge-collector\\collector\\devices\\packaging_machine.py"
+      }
+    },
+    "pipeline": {
+      "currentPhase": 1,
+      "level": "Dynamic",
+      "phaseHistory": []
+    },
+    "session": {
+      "startedAt": "2026-04-20T03:14:47.937Z",
+      "onboardingCompleted": false,
+      "lastActivity": "2026-04-20T07:53:09.033Z"
+    },
+    "history": [
+      {
+        "timestamp": "2026-04-20T07:17:14.768Z",
+        "feature": "publisher",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:17:36.728Z",
+        "feature": "buffer",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:17:39.694Z",
+        "feature": "config",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:17:49.153Z",
+        "feature": "buffer",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:14.107Z",
+        "feature": "config",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:22.269Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:27.058Z",
+        "feature": "processor",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:30.311Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:36.134Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:41.384Z",
+        "feature": "processor",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:50.596Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:59.743Z",
+        "feature": "collector",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:18:59.837Z",
+        "feature": "middleware",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:19:08.672Z",
+        "feature": "middleware",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:19:17.101Z",
+        "feature": "middleware",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:19:22.799Z",
+        "feature": "collector",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:19:28.616Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:19:36.943Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:19:38.984Z",
+        "feature": "collector",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:19:45.488Z",
+        "feature": "routes",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:19:54.232Z",
+        "feature": "routes",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:20:05.940Z",
+        "feature": "chunbo-edge-collector",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:20:20.336Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:20:21.003Z",
+        "feature": "collector",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:20:24.232Z",
+        "feature": "processor",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:20:27.057Z",
+        "feature": "publisher",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:20:29.965Z",
+        "feature": "buffer",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:20:32.215Z",
+        "feature": "routes",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:21:19.911Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:21:36.355Z",
+        "feature": "routes",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:22:41.106Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:22:52.366Z",
+        "feature": "routes",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:23:33.795Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:23:45.851Z",
+        "feature": "routes",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:24:25.626Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:24:37.136Z",
+        "feature": "routes",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:25:09.936Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:25:16.055Z",
+        "feature": "processor",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:25:21.904Z",
+        "feature": "processor",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:25:30.715Z",
+        "feature": "processor",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:25:40.074Z",
+        "feature": "processor",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:25:45.809Z",
+        "feature": "chunbo-edge-collector",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:25:47.622Z",
+        "feature": "db",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:48:29.993Z",
+        "feature": "styles",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:48:31.977Z",
+        "feature": "api",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:48:34.497Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:48:39.651Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:48:41.776Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:49:10.960Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:49:19.346Z",
+        "feature": "layout",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:49:43.267Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:50:12.515Z",
+        "feature": "입고-재고-출하-AI Gap Analysis",
+        "phase": "act",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:50:47.127Z",
+        "feature": "backend-ai",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:50:50.295Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:50:51.821Z",
+        "feature": "v1",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:50:58.376Z",
+        "feature": "endpoints",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:50:59.947Z",
+        "feature": "endpoints",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:51:01.455Z",
+        "feature": "endpoints",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:51:43.681Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:51:50.726Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:51:57.316Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:52:12.646Z",
+        "feature": "collector",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:52:18.193Z",
+        "feature": "devices",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:52:22.002Z",
+        "feature": "devices",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:52:24.302Z",
+        "feature": "devices",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:52:27.440Z",
+        "feature": "devices",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:52:31.920Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-04-20T07:53:09.033Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      }
+    ]
+  }
+}

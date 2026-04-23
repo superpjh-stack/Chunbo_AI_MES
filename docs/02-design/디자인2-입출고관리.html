@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>천보수산 AI MES - 입출고 관리</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep-blue: #1a3d6e;
+    --teal: #00b4d8;
+    --teal-light: #90e0ef;
+    --teal-dark: #0077b6;
+    --white: #ffffff;
+    --bg: #f4f7fb;
+    --border: #dde3ed;
+    --text-primary: #1a2330;
+    --text-secondary: #5a6a80;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --badge-wait: #e0f0ff;
+    --badge-wait-text: #1a3d6e;
+    --badge-progress: #fff3cd;
+    --badge-progress-text: #856404;
+    --badge-done: #d1fae5;
+    --badge-done-text: #065f46;
+    --badge-fail: #fee2e2;
+    --badge-fail-text: #991b1b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ─── TOP NAV ─── */
+  .top-nav {
+    background: var(--deep-blue);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .top-nav .logo {
+    color: var(--teal);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-right: 32px;
+    white-space: nowrap;
+  }
+  .top-nav .logo span { color: #fff; font-weight: 300; }
+  .top-nav .system-label {
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    flex: 1;
+  }
+  .top-nav .user-info {
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .top-nav .user-avatar {
+    width: 32px; height: 32px;
+    background: var(--teal);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 13px;
+  }
+
+  /* ─── TAB BAR ─── */
+  .tab-bar {
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 16px;
+    gap: 4px;
+    position: sticky;
+    top: 56px;
+    z-index: 99;
+  }
+  .tab-bar::-webkit-scrollbar { height: 0; }
+  .tab-btn {
+    padding: 14px 20px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover { color: var(--teal-dark); }
+  .tab-btn.active {
+    color: var(--deep-blue);
+    border-bottom-color: var(--teal);
+    font-weight: 700;
+  }
+  .tab-btn .tab-icon { font-size: 16px; }
+
+  /* ─── PAGE CONTAINER ─── */
+  .page { display: none; padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--deep-blue);
+  }
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px;
+    height: 44px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--teal);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-secondary {
+    background: var(--white);
+    color: var(--deep-blue);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal-dark); }
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+  }
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-warning {
+    background: var(--warning);
+    color: #fff;
+  }
+  .btn-outline-teal {
+    background: transparent;
+    color: var(--teal-dark);
+    border: 1.5px solid var(--teal);
+  }
+  .btn-outline-teal:hover { background: var(--teal); color: #fff; }
+  .btn-lg {
+    height: 52px;
+    padding: 0 28px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+  .btn-xl {
+    height: 60px;
+    padding: 0 36px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  .btn-sm {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--deep-blue);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-body { padding: 20px; }
+
+  /* ─── FILTER BAR ─── */
+  .filter-bar {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .filter-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .filter-input, .filter-select {
+    height: 40px;
+    padding: 0 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .filter-input:focus, .filter-select:focus { border-color: var(--teal); }
+  .filter-input { min-width: 130px; }
+  .filter-select { min-width: 130px; }
+
+  /* ─── BADGE ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-wait { background: var(--badge-wait); color: var(--badge-wait-text); }
+  .badge-progress { background: var(--badge-progress); color: var(--badge-progress-text); }
+  .badge-done { background: var(--badge-done); color: var(--badge-done-text); }
+  .badge-fail { background: var(--badge-fail); color: var(--badge-fail-text); }
+  .badge-info { background: #dbeafe; color: #1e40af; }
+
+  /* ─── TABLE ─── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: #f0f4fa;
+    color: var(--deep-blue);
+    font-weight: 700;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #f8fbff; }
+  .data-table .lot-code {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--teal-dark);
+    font-weight: 600;
+    background: #e6f7fb;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* ─── GRID LAYOUTS ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 1000px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* ─── STAT CARD ─── */
+  .stat-card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--deep-blue);
+    line-height: 1;
+  }
+  .stat-unit { font-size: 14px; font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+  .stat-change { font-size: 12px; color: var(--text-secondary); }
+  .stat-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━
+     PAGE 1 - 입고 계획 목록
+  ━━━━━━━━━━━━━━━━━━━━ */
+  .today-banner {
+    background: linear-gradient(135deg, var(--deep-blue) 0%, #1e5799 100%);
+    border-radius: 12px;
+    padding: 18px 24px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .today-banner .date-text { font-size: 13px; opacity: 0.75; margin-bottom: 2px; }
+  .today-banner .summary-text { font-size: 20px; font-weight: 700; }
+  .today-banner .stats-row { display: flex; gap: 24px; }
+  .today-banner .mini-stat { text-align: center; }
+  .today-banner .mini-stat .val { font-size: 24px; font-weight: 700; color: var(--teal-light); }
+  .today-banner .mini-stat .lbl { font-size: 12px; opacity: 0.7; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━
+     PAGE 2 - 검수 체크리스트
+  ━━━━━━━━━━━━━━━━━━━━ */
+  .checklist-header {
+    background: linear-gradient(135deg, var(--deep-blue), var(--teal-dark));
+    border-radius: 12px;
+    padding: 20px 24px;
+    color: #fff;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .checklist-header .hdr-info-label { font-size: 12px; opacity: 0.7; margin-bottom: 2px; }
+  .checklist-header .hdr-info-value { font-size: 16px; font-weight: 700; }
+  .checklist-header .lot-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    padding: 8px 16px;
+    text-align: center;
+  }
+  .checklist-header .lot-badge .lot-label { font-size: 11px; opacity: 0.7; }
+  .checklist-header .lot-badge .lot-code {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--teal-light);
+    letter-spacing: 1px;
+    font-family: 'Courier New', monospace;
+  }
+
+  .check-item {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .check-item.pass { border-color: var(--success); background: #f0fdf4; }
+  .check-item.fail { border-color: var(--danger); background: #fff5f5; }
+
+  .check-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .check-item-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .check-item-title .check-num {
+    width: 26px; height: 26px;
+    background: var(--deep-blue);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .check-item.pass .check-num { background: var(--success); }
+  .check-item.fail .check-num { background: var(--danger); }
+
+  .judge-btns { display: flex; gap: 8px; }
+  .judge-btn {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 8px;
+    border: 2px solid;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.18s;
+  }
+  .judge-pass {
+    border-color: var(--success);
+    color: var(--success);
+    background: #fff;
+  }
+  .judge-pass.active, .judge-pass:hover { background: var(--success); color: #fff; }
+  .judge-fail {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: #fff;
+  }
+  .judge-fail.active, .judge-fail:hover { background: var(--danger); color: #fff; }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .input-unit {
+    height: 48px;
+    padding: 0 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--deep-blue);
+    width: 120px;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-unit:focus { border-color: var(--teal); }
+  .unit-label { font-size: 16px; font-weight: 600; color: var(--text-secondary); }
+
+  .photo-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 80px;
+    border: 2px dashed var(--teal);
+    border-radius: 10px;
+    background: #f0fbff;
+    cursor: pointer;
+    color: var(--teal-dark);
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 12px;
+    transition: background 0.2s;
+  }
+  .photo-btn:hover { background: #e0f7fd; }
+  .photo-btn .cam-icon { font-size: 28px; }
+
+  .final-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .final-pass-btn {
+    height: 64px;
+    background: var(--success);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .final-fail-btn {
+    height: 64px;
+    background: var(--danger);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━
+     PAGE 3 - 재고 현황
+  ━━━━━━━━━━━━━━━━━━━━ */
+  .temp-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .temp-card .room-name { font-size: 13px; font-weight: 700; color: var(--deep-blue); margin-bottom: 6px; }
+  .temp-card .temp-val { font-size: 28px; font-weight: 700; color: var(--teal-dark); margin-bottom: 2px; }
+  .temp-card .temp-ok { font-size: 12px; color: var(--success); font-weight: 600; }
+  .temp-card .temp-warn { font-size: 12px; color: var(--warning); font-weight: 600; }
+  .temp-card .temp-range { font-size: 11px; color: var(--text-secondary); }
+  .temp-card .temp-pulse {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--success);
+    display: inline-block; margin-right: 4px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━
+     PAGE 4 - 출하 계획
+  ━━━━━━━━━━━━━━━━━━━━ */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .form-label .required { color: var(--danger); margin-left: 2px; }
+  .form-control {
+    height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,180,216,0.12); }
+  .form-control-lg { height: 56px; font-size: 16px; }
+  select.form-control { appearance: auto; }
+
+  .fifo-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff7e0;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .deadline-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .deadline-chip.d1 { background: #fee2e2; color: #b91c1c; }
+  .deadline-chip.d3 { background: #fef3c7; color: #92400e; }
+  .deadline-chip.d7 { background: #d1fae5; color: #065f46; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━
+     PAGE 5 - 납기 대시보드
+  ━━━━━━━━━━━━━━━━━━━━ */
+  .progress-bar-wrap {
+    width: 100%;
+    background: #e5edf5;
+    border-radius: 99px;
+    height: 12px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-green { background: linear-gradient(90deg, var(--success), #4ade80); }
+  .progress-yellow { background: linear-gradient(90deg, var(--warning), #fbbf24); }
+  .progress-red { background: linear-gradient(90deg, var(--danger), #f87171); }
+
+  .risk-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .risk-green { background: #dcfce7; color: #166534; }
+  .risk-yellow { background: #fef9c3; color: #854d0e; }
+  .risk-red { background: #fee2e2; color: #991b1b; }
+  .risk-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .risk-dot-green { background: var(--success); }
+  .risk-dot-yellow { background: var(--warning); }
+  .risk-dot-red { background: var(--danger); }
+
+  .order-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    transition: box-shadow 0.2s;
+  }
+  .order-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .order-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .order-client { font-size: 16px; font-weight: 700; color: var(--deep-blue); }
+  .order-item { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .order-qty-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .qty-done { color: var(--deep-blue); font-weight: 700; }
+  .qty-total { color: var(--text-secondary); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-title { font-size: 18px; font-weight: 700; color: var(--deep-blue); margin-bottom: 6px; }
+  .modal-body { color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ─── TOAST ─── */
+  .toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toast {
+    background: var(--deep-blue);
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+    max-width: 360px;
+  }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+  @keyframes fadeInRight {
+    from { transform: translateX(60px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes fadeOut {
+    to { opacity: 0; transform: translateX(60px); }
+  }
+
+  /* ─── MISC ─── */
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+  .text-muted { color: var(--text-secondary); }
+  .text-teal { color: var(--teal-dark); }
+  .text-danger { color: var(--danger); }
+  .text-success { color: var(--success); }
+  .fw-700 { font-weight: 700; }
+  .mt-16 { margin-top: 16px; }
+  .mt-20 { margin-top: 20px; }
+  .mb-16 { margin-bottom: 16px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; }
+
+  .scroll-table { overflow-x: auto; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #e8f0fe;
+    color: #1a3d6e;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="logo">천보수산 <span>AI MES</span></div>
+  <div class="system-label">입출고 관리 시스템</div>
+  <div class="user-info">
+    <span>2026-04-20 (월) 09:42</span>
+    <div class="user-avatar">김</div>
+    <span>김창고</span>
+  </div>
+</nav>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('tab1', this)">
+    <span class="tab-icon">📋</span> 입고 계획 목록
+  </button>
+  <button class="tab-btn" onclick="showTab('tab2', this)">
+    <span class="tab-icon">✅</span> 입고 검수 체크리스트
+  </button>
+  <button class="tab-btn" onclick="showTab('tab3', this)">
+    <span class="tab-icon">📦</span> 재고 현황
+  </button>
+  <button class="tab-btn" onclick="showTab('tab4', this)">
+    <span class="tab-icon">🚚</span> 출하 계획 및 등록
+  </button>
+  <button class="tab-btn" onclick="showTab('tab5', this)">
+    <span class="tab-icon">📊</span> 납기 대시보드
+  </button>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 1: 입고 계획 목록
+═════════════════════════════════════ -->
+<div id="tab1" class="page active">
+  <!-- 오늘 요약 배너 -->
+  <div class="today-banner">
+    <div>
+      <div class="date-text">2026년 04월 20일 월요일</div>
+      <div class="summary-text">오늘의 입고 계획</div>
+    </div>
+    <div class="stats-row">
+      <div class="mini-stat">
+        <div class="val">7</div>
+        <div class="lbl">총 입고 건</div>
+      </div>
+      <div class="mini-stat">
+        <div class="val">2</div>
+        <div class="lbl">완료</div>
+      </div>
+      <div class="mini-stat">
+        <div class="val">1</div>
+        <div class="lbl">검수중</div>
+      </div>
+      <div class="mini-stat">
+        <div class="val">4</div>
+        <div class="lbl">대기</div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-lg" onclick="showTab('tab2', document.querySelectorAll('.tab-btn')[1])">
+      ➕ 새 입고 등록
+    </button>
+  </div>
+
+  <!-- 필터 -->
+  <div class="filter-bar">
+    <span class="filter-label">🔍 검색 / 필터</span>
+    <input type="date" class="filter-input" value="2026-04-20">
+    <select class="filter-select">
+      <option>거래처 전체</option>
+      <option>목포수산(주)</option>
+      <option>영광굴비영어조합</option>
+      <option>여수수협</option>
+    </select>
+    <select class="filter-select">
+      <option>상태 전체</option>
+      <option>입고대기</option>
+      <option>검수중</option>
+      <option>입고완료</option>
+      <option>불합격</option>
+    </select>
+    <button class="btn btn-outline-teal btn-sm">검색</button>
+    <button class="btn btn-secondary btn-sm">초기화</button>
+  </div>
+
+  <!-- 입고 계획 테이블 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 입고 예정 목록 <span style="color:var(--text-secondary);font-weight:400;font-size:13px;">총 7건</span></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary btn-sm">엑셀 내보내기</button>
+        <button class="btn btn-primary btn-sm">새로 고침</button>
+      </div>
+    </div>
+    <div class="scroll-table">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>입고 예정시간</th>
+            <th>거래처명</th>
+            <th>품목</th>
+            <th>예정 수량</th>
+            <th>차량번호</th>
+            <th>담당자</th>
+            <th>상태</th>
+            <th>작업</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>08:30</td>
+            <td><strong>목포수산(주)</strong></td>
+            <td>참굴비 (특대)</td>
+            <td>500 kg</td>
+            <td>전남 1234가</td>
+            <td>이대수</td>
+            <td><span class="badge badge-done">✓ 입고완료</span></td>
+            <td><button class="btn btn-secondary btn-sm">상세 보기</button></td>
+          </tr>
+          <tr>
+            <td>09:00</td>
+            <td><strong>영광굴비영어조합</strong></td>
+            <td>황석어 (상)</td>
+            <td>300 kg</td>
+            <td>전남 5678나</td>
+            <td>박영선</td>
+            <td><span class="badge badge-done">✓ 입고완료</span></td>
+            <td><button class="btn btn-secondary btn-sm">상세 보기</button></td>
+          </tr>
+          <tr style="background:#fffdf0;">
+            <td>10:15</td>
+            <td><strong>여수수협</strong></td>
+            <td>붕장어 (특급)</td>
+            <td>200 kg</td>
+            <td>전남 9012다</td>
+            <td>최해양</td>
+            <td><span class="badge badge-progress">🔄 검수중</span></td>
+            <td><button class="btn btn-primary btn-sm" onclick="showTab('tab2', document.querySelectorAll('.tab-btn')[1])">검수 계속</button></td>
+          </tr>
+          <tr>
+            <td>11:00</td>
+            <td><strong>목포수산(주)</strong></td>
+            <td>참조기 (대)</td>
+            <td>400 kg</td>
+            <td>전남 3456라</td>
+            <td>이대수</td>
+            <td><span class="badge badge-wait">⏳ 입고대기</span></td>
+            <td><button class="btn btn-primary btn-sm" onclick="showTab('tab2', document.querySelectorAll('.tab-btn')[1])">검수 시작</button></td>
+          </tr>
+          <tr>
+            <td>13:30</td>
+            <td><strong>고흥수산</strong></td>
+            <td>민어 (특대)</td>
+            <td>150 kg</td>
+            <td>전남 7890마</td>
+            <td>강민어</td>
+            <td><span class="badge badge-wait">⏳ 입고대기</span></td>
+            <td><button class="btn btn-primary btn-sm" onclick="showTab('tab2', document.querySelectorAll('.tab-btn')[1])">검수 시작</button></td>
+          </tr>
+          <tr>
+            <td>14:00</td>
+            <td><strong>신안수협</strong></td>
+            <td>낙지 (중)</td>
+            <td>80 kg</td>
+            <td>전남 2345바</td>
+            <td>윤낙지</td>
+            <td><span class="badge badge-wait">⏳ 입고대기</span></td>
+            <td><button class="btn btn-primary btn-sm" onclick="showTab('tab2', document.querySelectorAll('.tab-btn')[1])">검수 시작</button></td>
+          </tr>
+          <tr>
+            <td>16:00</td>
+            <td><strong>영광굴비영어조합</strong></td>
+            <td>꽃게 (암게)</td>
+            <td>120 kg</td>
+            <td>전남 6789사</td>
+            <td>박영선</td>
+            <td><span class="badge badge-wait">⏳ 입고대기</span></td>
+            <td><button class="btn btn-primary btn-sm" onclick="showTab('tab2', document.querySelectorAll('.tab-btn')[1])">검수 시작</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 2: 입고 검수 체크리스트
+═════════════════════════════════════ -->
+<div id="tab2" class="page">
+  <!-- 입고 헤더 정보 -->
+  <div class="checklist-header">
+    <div>
+      <div class="hdr-info-label">거래처</div>
+      <div class="hdr-info-value">여수수협</div>
+      <div style="margin-top:12px;">
+        <div class="hdr-info-label">품목</div>
+        <div class="hdr-info-value">붕장어 (특급)</div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="hdr-info-label">예정 수량</div>
+        <div class="hdr-info-value">200 kg &nbsp;<span style="font-size:13px;opacity:0.7;">/ 차량: 전남 9012다</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-end;">
+      <div class="lot-badge">
+        <div class="lot-label">자동 생성 LOT 번호</div>
+        <div class="lot-code">CB-EEL-20260420-003</div>
+      </div>
+      <div style="color:rgba(255,255,255,0.7);font-size:13px;">입고 시작: 2026-04-20 10:15</div>
+      <div style="display:flex;gap:8px;">
+        <span class="badge badge-progress">🔄 검수진행중</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 검수 진행률 -->
+  <div class="card mb-16" style="margin-bottom:16px;">
+    <div class="card-body" style="padding:14px 20px;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="font-size:13px;font-weight:600;color:var(--text-secondary);white-space:nowrap;">검수 진행률</div>
+        <div style="flex:1;">
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill progress-yellow" id="checkProgress" style="width:50%;"></div>
+          </div>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:var(--deep-blue);" id="checkProgressText">3 / 6</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 검수 항목들 -->
+  <div id="checklistItems">
+
+    <!-- 1. 차량 청결 상태 -->
+    <div class="check-item pass" id="chk1">
+      <div class="check-item-header">
+        <div class="check-item-title">
+          <div class="check-num">1</div>
+          차량 청결 상태
+        </div>
+        <div class="judge-btns">
+          <button class="judge-btn judge-pass active" onclick="setJudge('chk1', 'pass', this)">✔ 합격</button>
+          <button class="judge-btn judge-fail" onclick="setJudge('chk1', 'fail', this)">✘ 불합격</button>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-secondary);">냉장 차량 내부 청결도 및 위생 상태 확인</div>
+    </div>
+
+    <!-- 2. 관능검사 -->
+    <div class="check-item pass" id="chk2">
+      <div class="check-item-header">
+        <div class="check-item-title">
+          <div class="check-num">2</div>
+          관능검사 (냄새 · 색상 · 탄력)
+        </div>
+        <div class="judge-btns">
+          <button class="judge-btn judge-pass active" onclick="setJudge('chk2', 'pass', this)">✔ 합격</button>
+          <button class="judge-btn judge-fail" onclick="setJudge('chk2', 'fail', this)">✘ 불합격</button>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+        <div style="background:#f8fbff;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">냄새</div>
+          <div style="font-size:13px;font-weight:700;color:var(--success);">양호</div>
+        </div>
+        <div style="background:#f8fbff;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">색상</div>
+          <div style="font-size:13px;font-weight:700;color:var(--success);">양호</div>
+        </div>
+        <div style="background:#f8fbff;border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">탄력</div>
+          <div style="font-size:13px;font-weight:700;color:var(--success);">양호</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 심부온도 -->
+    <div class="check-item pass" id="chk3">
+      <div class="check-item-header">
+        <div class="check-item-title">
+          <div class="check-num">3</div>
+          심부온도 측정
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--success);font-weight:600;">✔ 기준치 이내</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <input type="number" class="input-unit" value="-1.5" step="0.1" min="-5" max="5" onchange="checkTemp(this)">
+        <span class="unit-label">°C</span>
+        <div style="margin-left:8px;font-size:13px;color:var(--text-secondary);">기준: -2°C ~ 0°C (냉장 어류)</div>
+      </div>
+    </div>
+
+    <!-- 4. 원산지 증빙 -->
+    <div class="check-item" id="chk4">
+      <div class="check-item-header">
+        <div class="check-item-title">
+          <div class="check-num">4</div>
+          원산지 증빙 확인
+        </div>
+        <div class="judge-btns">
+          <button class="judge-btn judge-pass" onclick="setJudge('chk4', 'pass', this)">✔ 확인완료</button>
+          <button class="judge-btn judge-fail" onclick="setJudge('chk4', 'fail', this)">✘ 미확인</button>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">원산지 증명서 / 어획증명서 첨부</div>
+        <label class="photo-btn" style="max-width:320px;">
+          <span class="cam-icon">📎</span>
+          <span>파일 첨부 또는 촬영</span>
+          <input type="file" style="display:none;" accept="image/*,.pdf">
+        </label>
+      </div>
+    </div>
+
+    <!-- 5. 포장 상태 -->
+    <div class="check-item" id="chk5">
+      <div class="check-item-header">
+        <div class="check-item-title">
+          <div class="check-num">5</div>
+          포장 상태
+        </div>
+        <div class="judge-btns">
+          <button class="judge-btn judge-pass" onclick="setJudge('chk5', 'pass', this)">✔ 합격</button>
+          <button class="judge-btn judge-fail" onclick="setJudge('chk5', 'fail', this)">✘ 불합격</button>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-secondary);">포장재 손상 여부, 표시사항(품명·원산지·중량·유통기한) 적정성 확인</div>
+    </div>
+
+    <!-- 6. 중량 측정 -->
+    <div class="check-item" id="chk6">
+      <div class="check-item-header">
+        <div class="check-item-title">
+          <div class="check-num">6</div>
+          중량 측정
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary);">예정: 200 kg</div>
+      </div>
+      <div class="input-row">
+        <input type="number" class="input-unit" placeholder="0.0" step="0.1" min="0" id="weightInput" oninput="checkWeight(this)">
+        <span class="unit-label">kg</span>
+        <div id="weightStatus" style="margin-left:8px;font-size:13px;color:var(--text-secondary);">실측 중량을 입력하세요</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 사진 촬영 -->
+  <div class="card mt-20" style="margin-top:20px;">
+    <div class="card-header">
+      <div class="card-title">📷 증빙 사진 촬영</div>
+      <span style="font-size:12px;color:var(--text-secondary);">첨부된 사진 3장</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;">
+        <div style="width:100%;aspect-ratio:1;background:#e8f4fd;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-size:11px;color:#0077b6;border:1px solid #b0d9f0;">
+          <span style="font-size:24px;">🐟</span>입고품 전경
+        </div>
+        <div style="width:100%;aspect-ratio:1;background:#e8f4fd;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-size:11px;color:#0077b6;border:1px solid #b0d9f0;">
+          <span style="font-size:24px;">🌡️</span>심부온도
+        </div>
+        <div style="width:100%;aspect-ratio:1;background:#e8f4fd;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-size:11px;color:#0077b6;border:1px solid #b0d9f0;">
+          <span style="font-size:24px;">📄</span>원산지 증빙
+        </div>
+        <label style="width:100%;aspect-ratio:1;background:#f4f7fb;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-size:11px;color:var(--text-secondary);border:2px dashed var(--border);cursor:pointer;">
+          <span style="font-size:28px;">+</span>사진 추가
+          <input type="file" accept="image/*" capture="environment" style="display:none;">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 최종 판정 버튼 -->
+  <div class="final-btns">
+    <button class="final-pass-btn" onclick="showResultModal('pass')">
+      ✔ 최종 합격 판정 및 입고 완료
+    </button>
+    <button class="final-fail-btn" onclick="showResultModal('fail')">
+      ✘ 불합격 처리 / 반송
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 3: 재고 현황
+═════════════════════════════════════ -->
+<div id="tab3" class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">📦 재고 현황</div>
+      <div class="page-subtitle">기준일시: 2026-04-20 09:42 (실시간 동기화)</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary">재고 조정</button>
+      <button class="btn btn-primary">엑셀 출력</button>
+    </div>
+  </div>
+
+  <!-- 냉동실 온도 현황 -->
+  <div class="card mb-16" style="margin-bottom:16px;">
+    <div class="card-header">
+      <div class="card-title">🌡️ 냉동실별 온도 현황</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);">
+        <span class="temp-pulse"></span>실시간 모니터링
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="grid-4">
+        <div class="temp-card">
+          <div class="room-name">냉동창고 A동</div>
+          <div class="temp-val">-22.3°C</div>
+          <div class="temp-range">기준: -25°C ~ -18°C</div>
+          <div class="temp-ok"><span class="temp-pulse"></span>정상</div>
+        </div>
+        <div class="temp-card">
+          <div class="room-name">냉동창고 B동</div>
+          <div class="temp-val">-20.8°C</div>
+          <div class="temp-range">기준: -25°C ~ -18°C</div>
+          <div class="temp-ok"><span class="temp-pulse"></span>정상</div>
+        </div>
+        <div class="temp-card" style="border:1.5px solid var(--warning);">
+          <div class="room-name">냉동창고 C동</div>
+          <div class="temp-val" style="color:var(--warning);">-17.5°C</div>
+          <div class="temp-range">기준: -25°C ~ -18°C</div>
+          <div class="temp-warn">⚠ 온도 이상 주의</div>
+        </div>
+        <div class="temp-card">
+          <div class="room-name">냉장창고 (원료)</div>
+          <div class="temp-val">-1.2°C</div>
+          <div class="temp-range">기준: -2°C ~ 0°C</div>
+          <div class="temp-ok"><span class="temp-pulse"></span>정상</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 요약 스탯 -->
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e6f7fb;color:var(--teal-dark);">🐟</div>
+      <div class="stat-label">원료 재고 (총)</div>
+      <div class="stat-value">3,240<span class="stat-unit">kg</span></div>
+      <div class="stat-change">LOT 14개 관리중</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#eaf7ed;color:var(--success);">📦</div>
+      <div class="stat-label">완제품 재고 (총)</div>
+      <div class="stat-value">8,560<span class="stat-unit">set</span></div>
+      <div class="stat-change">LOT 27개 관리중</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fef9c3;color:#b45309;">⚠️</div>
+      <div class="stat-label">소비기한 임박</div>
+      <div class="stat-value" style="color:var(--warning);">3<span class="stat-unit">LOT</span></div>
+      <div class="stat-change" style="color:var(--danger);">30일 이내 소비기한</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fee2e2;color:var(--danger);">📉</div>
+      <div class="stat-label">재고 부족 품목</div>
+      <div class="stat-value" style="color:var(--danger);">1<span class="stat-unit">종</span></div>
+      <div class="stat-change" style="color:var(--danger);">참조기 - 재주문 필요</div>
+    </div>
+  </div>
+
+  <!-- 필터 -->
+  <div class="filter-bar">
+    <span class="filter-label">🔍 재고 검색</span>
+    <input type="text" class="filter-input" placeholder="품목명, LOT번호 검색">
+    <select class="filter-select">
+      <option>전체 분류</option>
+      <option>원료 재고</option>
+      <option>완제품 재고</option>
+    </select>
+    <select class="filter-select">
+      <option>창고 전체</option>
+      <option>냉동창고 A동</option>
+      <option>냉동창고 B동</option>
+      <option>냉동창고 C동</option>
+      <option>냉장창고</option>
+    </select>
+    <button class="btn btn-outline-teal btn-sm">검색</button>
+  </div>
+
+  <!-- 원료 재고 테이블 -->
+  <div class="card mb-16" style="margin-bottom:16px;">
+    <div class="card-header">
+      <div class="card-title">🐟 원료 재고 목록</div>
+      <span class="badge badge-info">총 14 LOT</span>
+    </div>
+    <div class="scroll-table">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>LOT 번호</th>
+            <th>품목</th>
+            <th>입고일</th>
+            <th>거래처</th>
+            <th>현재 수량</th>
+            <th>보관 위치</th>
+            <th>심부온도</th>
+            <th>상태</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="lot-code">CB-GUL-20260420-001</span></td>
+            <td><strong>참굴비 (특대)</strong></td>
+            <td>2026-04-20</td>
+            <td>목포수산(주)</td>
+            <td><strong>500 kg</strong></td>
+            <td>냉장창고 A-1</td>
+            <td>-1.5°C</td>
+            <td><span class="badge badge-done">정상</span></td>
+          </tr>
+          <tr>
+            <td><span class="lot-code">CB-HWS-20260420-002</span></td>
+            <td><strong>황석어 (상)</strong></td>
+            <td>2026-04-20</td>
+            <td>영광굴비영어조합</td>
+            <td><strong>300 kg</strong></td>
+            <td>냉동창고 A-2</td>
+            <td>-22.1°C</td>
+            <td><span class="badge badge-done">정상</span></td>
+          </tr>
+          <tr>
+            <td><span class="lot-code">CB-JOG-20260417-003</span></td>
+            <td><strong>참조기 (대)</strong></td>
+            <td>2026-04-17</td>
+            <td>목포수산(주)</td>
+            <td><strong style="color:var(--danger);">45 kg</strong></td>
+            <td>냉동창고 B-1</td>
+            <td>-21.3°C</td>
+            <td><span class="badge badge-fail">재고부족</span></td>
+          </tr>
+          <tr>
+            <td><span class="lot-code">CB-MIN-20260415-004</span></td>
+            <td><strong>민어 (특대)</strong></td>
+            <td>2026-04-15</td>
+            <td>고흥수산</td>
+            <td><strong>820 kg</strong></td>
+            <td>냉동창고 A-3</td>
+            <td>-22.8°C</td>
+            <td><span class="badge badge-done">정상</span></td>
+          </tr>
+          <tr>
+            <td><span class="lot-code">CB-NAK-20260418-005</span></td>
+            <td><strong>낙지 (중)</strong></td>
+            <td>2026-04-18</td>
+            <td>신안수협</td>
+            <td><strong>175 kg</strong></td>
+            <td>냉동창고 B-2</td>
+            <td>-20.5°C</td>
+            <td><span class="badge badge-done">정상</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 완제품 재고 테이블 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📦 완제품 재고 목록</div>
+      <span class="badge badge-info">총 27 LOT</span>
+    </div>
+    <div class="scroll-table">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>LOT 번호</th>
+            <th>완제품명</th>
+            <th>제조일</th>
+            <th>소비기한</th>
+            <th>현재 수량</th>
+            <th>냉동실 위치</th>
+            <th>D-day</th>
+            <th>상태</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="lot-code">FG-GUL-20260301-001</span></td>
+            <td><strong>참굴비 선물세트 (5미)</strong></td>
+            <td>2026-03-01</td>
+            <td>2026-08-31</td>
+            <td><strong>1,200 set</strong></td>
+            <td>냉동창고 A-1-01</td>
+            <td><span class="deadline-chip d7">D-133</span></td>
+            <td><span class="badge badge-done">정상</span></td>
+          </tr>
+          <tr>
+            <td><span class="lot-code">FG-JOG-20260310-002</span></td>
+            <td><strong>참조기 선물세트 (10미)</strong></td>
+            <td>2026-03-10</td>
+            <td>2026-05-09</td>
+            <td><strong>450 set</strong></td>
+            <td>냉동창고 B-2-03</td>
+            <td><span class="deadline-chip d3">D-19</span></td>
+            <td><span class="badge badge-progress">출하 촉진</span></td>
+          </tr>
+          <tr>
+            <td><span class="lot-code">FG-EEL-20260315-003</span></td>
+            <td><strong>붕장어 순살 (500g)</strong></td>
+            <td>2026-03-15</td>
+            <td>2026-04-29</td>
+            <td><strong style="color:var(--danger);">120 set</strong></td>
+            <td>냉동창고 C-1-02</td>
+            <td><span class="deadline-chip d1">D-9</span></td>
+            <td><span class="badge badge-fail">긴급출하</span></td>
+          </tr>
+          <tr>
+            <td><span class="lot-code">FG-MIN-20260320-004</span></td>
+            <td><strong>민어 회 선물세트</strong></td>
+            <td>2026-03-20</td>
+            <td>2026-09-20</td>
+            <td><strong>2,100 set</strong></td>
+            <td>냉동창고 A-2-05</td>
+            <td><span class="deadline-chip d7">D-153</span></td>
+            <td><span class="badge badge-done">정상</span></td>
+          </tr>
+          <tr>
+            <td><span class="lot-code">FG-NAK-20260401-005</span></td>
+            <td><strong>낙지 손질품 (300g)</strong></td>
+            <td>2026-04-01</td>
+            <td>2026-04-24</td>
+            <td><strong>200 set</strong></td>
+            <td>냉동창고 B-3-01</td>
+            <td><span class="deadline-chip d1">D-4</span></td>
+            <td><span class="badge badge-fail">긴급출하</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 4: 출하 계획 및 등록
+═════════════════════════════════════ -->
+<div id="tab4" class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">🚚 출하 계획 및 등록</div>
+      <div class="page-subtitle">거래처별 출하 계획 조회 및 출하 등록</div>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('shipmentForm').scrollIntoView({behavior:'smooth'})">
+      + 신규 출하 등록
+    </button>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <!-- 출하 계획 목록 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 출하 계획 목록 (오늘)</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge badge-fail">납기임박 2건</span>
+        </div>
+      </div>
+      <div class="scroll-table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>거래처</th>
+              <th>품목</th>
+              <th>수량</th>
+              <th>납기</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>농협몰</strong></td>
+              <td>참굴비 선물세트(5미)</td>
+              <td>200 set</td>
+              <td>
+                <span class="deadline-chip d1">04-21 <span style="font-weight:900;">D-1</span></span>
+              </td>
+              <td><span class="badge badge-progress">출하준비</span></td>
+            </tr>
+            <tr>
+              <td><strong>온라인몰A</strong></td>
+              <td>붕장어 순살(500g)</td>
+              <td>80 set</td>
+              <td>
+                <span class="deadline-chip d1">04-22 <span style="font-weight:900;">D-2</span></span>
+              </td>
+              <td><span class="badge badge-wait">출하대기</span></td>
+            </tr>
+            <tr>
+              <td><strong>현대백화점</strong></td>
+              <td>민어 회 선물세트</td>
+              <td>150 set</td>
+              <td>
+                <span class="deadline-chip d3">04-24 D-4</span>
+              </td>
+              <td><span class="badge badge-wait">출하대기</span></td>
+            </tr>
+            <tr>
+              <td><strong>명절선물세트</strong></td>
+              <td>참조기 선물세트(10미)</td>
+              <td>300 set</td>
+              <td>
+                <span class="deadline-chip d7">05-01 D-11</span>
+              </td>
+              <td><span class="badge badge-done">출하완료</span></td>
+            </tr>
+            <tr>
+              <td><strong>GS샵</strong></td>
+              <td>낙지 손질품(300g)</td>
+              <td>150 set</td>
+              <td>
+                <span class="deadline-chip d1">04-23 <span style="font-weight:900;">D-3</span></span>
+              </td>
+              <td><span class="badge badge-wait">출하대기</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 출하 등록 폼 -->
+    <div id="shipmentForm">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">✏️ 출하 등록</div>
+          <span style="font-size:12px;color:var(--text-secondary);">* 필수항목</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">거래처 선택 <span class="required">*</span></label>
+              <select class="form-control">
+                <option value="">거래처 선택</option>
+                <option selected>농협몰</option>
+                <option>온라인몰A</option>
+                <option>현대백화점</option>
+                <option>명절선물세트</option>
+                <option>GS샵</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">출하 예정일 <span class="required">*</span></label>
+              <input type="date" class="form-control" value="2026-04-21">
+            </div>
+            <div class="form-group">
+              <label class="form-label">품목 선택 <span class="required">*</span></label>
+              <select class="form-control">
+                <option>참굴비 선물세트 (5미)</option>
+                <option>참조기 선물세트 (10미)</option>
+                <option>붕장어 순살 (500g)</option>
+                <option>민어 회 선물세트</option>
+                <option>낙지 손질품 (300g)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">출하 수량 <span class="required">*</span></label>
+              <input type="number" class="form-control" placeholder="0" value="200" min="1">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">LOT 선택 <span class="required">*</span> <span class="fifo-tag">⭐ FIFO 자동 추천</span></label>
+              <select class="form-control">
+                <option selected>CB-GUL-20260301-001 (입고: 2026-03-01) - 잔여 1,200 set ← FIFO 추천</option>
+                <option>CB-GUL-20260315-007 (입고: 2026-03-15) - 잔여 650 set</option>
+                <option>CB-GUL-20260401-012 (입고: 2026-04-01) - 잔여 320 set</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">운송 수단</label>
+              <select class="form-control">
+                <option>냉장 택배 (CJ대한통운)</option>
+                <option>직접 배송 (자사 차량)</option>
+                <option>화물 위탁</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">차량 번호 / 기사</label>
+              <input type="text" class="form-control" placeholder="예: 전남 1234가 / 홍길동">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">배송지 주소</label>
+              <input type="text" class="form-control" placeholder="배송지 주소 입력" value="서울시 중구 농협중앙회 물류센터">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">비고</label>
+              <input type="text" class="form-control" placeholder="특이사항 입력">
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:16px;background:#f8fbff;">
+            <div style="font-size:13px;font-weight:700;color:var(--deep-blue);margin-bottom:10px;">📌 출하 요약 확인</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+              <div><span class="text-muted">거래처:</span> <strong>농협몰</strong></div>
+              <div><span class="text-muted">출하일:</span> <strong>2026-04-21</strong></div>
+              <div><span class="text-muted">품목:</span> <strong>참굴비 선물세트 (5미)</strong></div>
+              <div><span class="text-muted">수량:</span> <strong>200 set</strong></div>
+              <div><span class="text-muted">LOT:</span> <strong class="text-teal">CB-GUL-20260301-001</strong></div>
+              <div><span class="text-muted">납기:</span> <strong><span class="deadline-chip d1">D-1 ⚠</span></strong></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:20px;">
+            <button class="btn btn-secondary" style="flex:1;">저장 (임시)</button>
+            <button class="btn btn-primary btn-lg" style="flex:2;" onclick="showToast('출하가 확정되었습니다.', 'success')">
+              🚚 출하 확정
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 5: 납기 대시보드
+═════════════════════════════════════ -->
+<div id="tab5" class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">📊 납기 대시보드</div>
+      <div class="page-subtitle">거래처별 주문 vs 출하 현황 / 기준: 2026-04-20</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <select class="filter-select" style="height:44px;">
+        <option>이번달 (2026-04)</option>
+        <option>지난달 (2026-03)</option>
+        <option>분기별</option>
+      </select>
+      <button class="btn btn-secondary">리포트 출력</button>
+    </div>
+  </div>
+
+  <!-- 요약 KPI -->
+  <div class="grid-4" style="margin-bottom:20px;">
+    <div class="stat-card" style="border-left:4px solid var(--teal);">
+      <div class="stat-label">이번달 총 주문</div>
+      <div class="stat-value">12,450<span class="stat-unit">set</span></div>
+      <div class="stat-change">전월 대비 ▲8.3%</div>
+    </div>
+    <div class="stat-card" style="border-left:4px solid var(--success);">
+      <div class="stat-label">출하 완료</div>
+      <div class="stat-value" style="color:var(--success);">9,120<span class="stat-unit">set</span></div>
+      <div class="stat-change">달성률 73.3%</div>
+    </div>
+    <div class="stat-card" style="border-left:4px solid var(--warning);">
+      <div class="stat-label">잔여 출하</div>
+      <div class="stat-value" style="color:var(--warning);">3,330<span class="stat-unit">set</span></div>
+      <div class="stat-change">8일 이내 완료 필요</div>
+    </div>
+    <div class="stat-card" style="border-left:4px solid var(--danger);">
+      <div class="stat-label">납기 위험 건수</div>
+      <div class="stat-value" style="color:var(--danger);">3<span class="stat-unit">건</span></div>
+      <div class="stat-change" style="color:var(--danger);">즉시 대응 필요</div>
+    </div>
+  </div>
+
+  <!-- 거래처별 상세 현황 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🏢 거래처별 납기 현황</div>
+      <div style="display:flex;gap:8px;">
+        <span class="risk-indicator risk-green"><span class="risk-dot risk-dot-green"></span>정상</span>
+        <span class="risk-indicator risk-yellow"><span class="risk-dot risk-dot-yellow"></span>주의</span>
+        <span class="risk-indicator risk-red"><span class="risk-dot risk-dot-red"></span>위험</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <!-- 농협몰 -->
+      <div class="order-card" style="border-left:4px solid var(--danger);">
+        <div class="order-card-header">
+          <div>
+            <div class="order-client">🏪 농협몰</div>
+            <div class="order-item">참굴비 선물세트 (5미) · 참조기 선물세트</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <span class="risk-indicator risk-red"><span class="risk-dot risk-dot-red"></span>위험</span>
+            <span class="deadline-chip d1">납기: 04-21 D-1</span>
+          </div>
+        </div>
+        <div class="order-qty-row">
+          <span class="qty-done">출하완료: <strong>1,800 set</strong></span>
+          <span class="qty-total">총 주문: 2,000 set</span>
+        </div>
+        <div class="progress-bar-wrap" style="margin-bottom:8px;">
+          <div class="progress-bar-fill progress-red" style="width:90%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+          <span>진행률 90% &nbsp;|&nbsp; 잔여 <strong style="color:var(--danger);">200 set</strong></span>
+          <button class="btn btn-danger btn-sm" onclick="showTab('tab4', document.querySelectorAll('.tab-btn')[3])">긴급 출하 등록</button>
+        </div>
+      </div>
+
+      <!-- GS샵 -->
+      <div class="order-card" style="border-left:4px solid var(--danger);">
+        <div class="order-card-header">
+          <div>
+            <div class="order-client">📺 GS샵</div>
+            <div class="order-item">낙지 손질품 (300g) · 붕장어 순살</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <span class="risk-indicator risk-red"><span class="risk-dot risk-dot-red"></span>위험</span>
+            <span class="deadline-chip d1">납기: 04-23 D-3</span>
+          </div>
+        </div>
+        <div class="order-qty-row">
+          <span class="qty-done">출하완료: <strong>320 set</strong></span>
+          <span class="qty-total">총 주문: 700 set</span>
+        </div>
+        <div class="progress-bar-wrap" style="margin-bottom:8px;">
+          <div class="progress-bar-fill progress-red" style="width:46%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+          <span>진행률 46% &nbsp;|&nbsp; 잔여 <strong style="color:var(--danger);">380 set</strong></span>
+          <button class="btn btn-danger btn-sm" onclick="showTab('tab4', document.querySelectorAll('.tab-btn')[3])">긴급 출하 등록</button>
+        </div>
+      </div>
+
+      <!-- 현대백화점 -->
+      <div class="order-card" style="border-left:4px solid var(--warning);">
+        <div class="order-card-header">
+          <div>
+            <div class="order-client">🏬 현대백화점</div>
+            <div class="order-item">민어 회 선물세트 · 참굴비 선물세트</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <span class="risk-indicator risk-yellow"><span class="risk-dot risk-dot-yellow"></span>주의</span>
+            <span class="deadline-chip d3">납기: 04-24 D-4</span>
+          </div>
+        </div>
+        <div class="order-qty-row">
+          <span class="qty-done">출하완료: <strong>960 set</strong></span>
+          <span class="qty-total">총 주문: 1,500 set</span>
+        </div>
+        <div class="progress-bar-wrap" style="margin-bottom:8px;">
+          <div class="progress-bar-fill progress-yellow" style="width:64%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+          <span>진행률 64% &nbsp;|&nbsp; 잔여 <strong style="color:var(--warning);">540 set</strong></span>
+          <button class="btn btn-warning btn-sm" onclick="showTab('tab4', document.querySelectorAll('.tab-btn')[3])">출하 등록</button>
+        </div>
+      </div>
+
+      <!-- 명절선물세트 -->
+      <div class="order-card" style="border-left:4px solid var(--success);">
+        <div class="order-card-header">
+          <div>
+            <div class="order-client">🎁 명절 선물세트 (추석)</div>
+            <div class="order-item">참굴비 선물세트 · 참조기 선물세트 · 낙지 손질품</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <span class="risk-indicator risk-green"><span class="risk-dot risk-dot-green"></span>정상</span>
+            <span class="deadline-chip d7">납기: 05-15 D-25</span>
+          </div>
+        </div>
+        <div class="order-qty-row">
+          <span class="qty-done">출하완료: <strong>4,200 set</strong></span>
+          <span class="qty-total">총 주문: 5,000 set</span>
+        </div>
+        <div class="progress-bar-wrap" style="margin-bottom:8px;">
+          <div class="progress-bar-fill progress-green" style="width:84%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+          <span>진행률 84% &nbsp;|&nbsp; 잔여 <strong>800 set</strong></span>
+          <button class="btn btn-outline-teal btn-sm" onclick="showTab('tab4', document.querySelectorAll('.tab-btn')[3])">출하 등록</button>
+        </div>
+      </div>
+
+      <!-- 온라인몰A -->
+      <div class="order-card" style="border-left:4px solid var(--success);">
+        <div class="order-card-header">
+          <div>
+            <div class="order-client">🛒 온라인몰 A (스마트스토어)</div>
+            <div class="order-item">붕장어 순살 (500g) · 민어 회 선물세트</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+            <span class="risk-indicator risk-green"><span class="risk-dot risk-dot-green"></span>정상</span>
+            <span class="deadline-chip d7">납기: 04-30 D-10</span>
+          </div>
+        </div>
+        <div class="order-qty-row">
+          <span class="qty-done">출하완료: <strong>1,840 set</strong></span>
+          <span class="qty-total">총 주문: 2,250 set</span>
+        </div>
+        <div class="progress-bar-wrap" style="margin-bottom:8px;">
+          <div class="progress-bar-fill progress-green" style="width:82%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+          <span>진행률 82% &nbsp;|&nbsp; 잔여 <strong>410 set</strong></span>
+          <button class="btn btn-outline-teal btn-sm" onclick="showTab('tab4', document.querySelectorAll('.tab-btn')[3])">출하 등록</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODALS ════ -->
+<!-- 최종 판정 모달 -->
+<div class="modal-overlay" id="resultModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">입고 합격 처리</div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">취소</button>
+      <button class="btn" id="modalConfirmBtn" onclick="confirmResult()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TOAST CONTAINER ════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // ─── TAB SWITCH ───────────────────────────
+  function showTab(tabId, btnEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btnEl.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ─── CHECKLIST JUDGE ──────────────────────
+  let checkState = { chk1: 'pass', chk2: 'pass', chk3: 'pass', chk4: null, chk5: null, chk6: null };
+
+  function setJudge(itemId, verdict, btn) {
+    const item = document.getElementById(itemId);
+    const passBtns = item.querySelectorAll('.judge-pass');
+    const failBtns = item.querySelectorAll('.judge-fail');
+
+    passBtns.forEach(b => b.classList.remove('active'));
+    failBtns.forEach(b => b.classList.remove('active'));
+
+    item.classList.remove('pass', 'fail');
+    if (verdict === 'pass') {
+      item.classList.add('pass');
+      passBtns.forEach(b => b.classList.add('active'));
+      checkState[itemId] = 'pass';
+    } else {
+      item.classList.add('fail');
+      failBtns.forEach(b => b.classList.add('active'));
+      checkState[itemId] = 'fail';
+    }
+    updateProgress();
+  }
+
+  function checkTemp(input) {
+    const val = parseFloat(input.value);
+    const item = document.getElementById('chk3');
+    if (val >= -2 && val <= 0) {
+      item.classList.add('pass');
+      item.classList.remove('fail');
+      checkState.chk3 = 'pass';
+    } else {
+      item.classList.add('fail');
+      item.classList.remove('pass');
+      checkState.chk3 = 'fail';
+    }
+    updateProgress();
+  }
+
+  function checkWeight(input) {
+    const val = parseFloat(input.value);
+    const statusEl = document.getElementById('weightStatus');
+    const item = document.getElementById('chk6');
+    if (!val) { statusEl.textContent = '실측 중량을 입력하세요'; return; }
+    const diff = Math.abs(val - 200);
+    const pct = (diff / 200 * 100).toFixed(1);
+    if (diff <= 6) {
+      statusEl.textContent = `✔ 오차 ${pct}% - 허용 범위 이내 (±3%)`;
+      statusEl.style.color = 'var(--success)';
+      item.classList.add('pass'); item.classList.remove('fail');
+      checkState.chk6 = 'pass';
+    } else {
+      statusEl.textContent = `⚠ 오차 ${pct}% - 허용 범위 초과! (±3%)`;
+      statusEl.style.color = 'var(--danger)';
+      item.classList.add('fail'); item.classList.remove('pass');
+      checkState.chk6 = 'fail';
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = Object.keys(checkState).length;
+    const done = Object.values(checkState).filter(v => v !== null).length;
+    const pct = Math.round(done / total * 100);
+    const fillEl = document.getElementById('checkProgress');
+    const textEl = document.getElementById('checkProgressText');
+    fillEl.style.width = pct + '%';
+    fillEl.className = 'progress-bar-fill ' + (pct < 50 ? 'progress-red' : pct < 100 ? 'progress-yellow' : 'progress-green');
+    textEl.textContent = done + ' / ' + total;
+  }
+
+  // ─── MODAL ─────────────────────────────────
+  let pendingVerdict = null;
+
+  function showResultModal(verdict) {
+    pendingVerdict = verdict;
+    const modal = document.getElementById('resultModal');
+    const title = document.getElementById('modalTitle');
+    const body = document.getElementById('modalBody');
+    const confirmBtn = document.getElementById('modalConfirmBtn');
+
+    if (verdict === 'pass') {
+      title.textContent = '✔ 최종 합격 처리';
+      title.style.color = 'var(--success)';
+      body.innerHTML = `<strong>여수수협 | 붕장어 (특급) 200kg</strong><br><br>
+        LOT 번호 <strong style="color:var(--teal-dark);">CB-EEL-20260420-003</strong>으로 재고에 등록됩니다.<br>
+        위치: <strong>냉장창고 A구역</strong><br><br>
+        입고를 최종 확정하시겠습니까?`;
+      confirmBtn.textContent = '✔ 합격 확정';
+      confirmBtn.className = 'btn btn-success';
+    } else {
+      title.textContent = '✘ 불합격 처리';
+      title.style.color = 'var(--danger)';
+      body.innerHTML = `<strong>여수수협 | 붕장어 (특급) 200kg</strong><br><br>
+        불합격 처리 시 해당 로트는 <strong style="color:var(--danger);">반송 처리</strong>되며,<br>
+        거래처에 자동 통보 메시지가 발송됩니다.<br><br>
+        ⚠ 불합격 사유를 반드시 기록해주세요.`;
+      confirmBtn.textContent = '✘ 불합격 확정';
+      confirmBtn.className = 'btn btn-danger';
+    }
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+
+  function confirmResult() {
+    closeModal();
+    if (pendingVerdict === 'pass') {
+      showToast('✔ 입고 합격 처리 완료! LOT CB-EEL-20260420-003 등록됨', 'success');
+      setTimeout(() => showTab('tab3', document.querySelectorAll('.tab-btn')[2]), 1200);
+    } else {
+      showToast('✘ 불합격 처리 완료. 거래처 통보 발송됨', 'error');
+      setTimeout(() => showTab('tab1', document.querySelectorAll('.tab-btn')[0]), 1200);
+    }
+  }
+
+  // ─── TOAST ─────────────────────────────────
+  function showToast(message, type = '') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = (type === 'success' ? '✔ ' : type === 'error' ? '✘ ' : 'ℹ ') + message;
+    container.appendChild(toast);
+    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3000);
+  }
+
+  // ─── MODAL CLOSE ON OVERLAY CLICK ──────────
+  document.getElementById('resultModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+import type { ThemeConfig } from 'antd'
+
+export const chunboTheme: ThemeConfig = {
+  token: {
+    colorPrimary:          '#3B5BDB',
+    colorLink:             '#3B5BDB',
+    colorSuccess:          '#16A34A',
+    colorWarning:          '#D97706',
+    colorError:            '#EF4444',
+    colorInfo:             '#3B5BDB',
+    fontFamily:            "'Noto Sans KR', system-ui, -apple-system, sans-serif",
+    fontSize:              13,
+    borderRadius:          8,
+    borderRadiusLG:        12,
+    borderRadiusSM:        6,
+    colorBgContainer:      '#FFFFFF',
+    colorBgLayout:         '#D4E4D8',
+    colorBorder:           '#E8EAED',
+    colorBorderSecondary:  '#F3F4F6',
+    colorText:             '#111827',
+    colorTextSecondary:    '#6B7280',
+    colorTextTertiary:     '#9CA3AF',
+    colorFillAlter:        '#F9FAFB',
+    colorFillContent:      '#F3F4F6',
+    boxShadow:             '0 1px 3px rgba(0,0,0,0.05)',
+    boxShadowSecondary:    '0 4px 24px rgba(0,0,0,0.08)',
+    controlHeight:         36,
+    lineWidth:             1,
+  },
+  components: {
+    Layout: {
+      headerBg: '#FFFFFF',
+      siderBg:  '#FFFFFF',
+      bodyBg:   '#D4E4D8',
+    },
+    Menu: {
+      itemBg:            '#FFFFFF',
+      itemSelectedBg:    '#EEF2FF',
+      itemSelectedColor: '#3B5BDB',
+      itemColor:         '#6B7280',
+      itemHoverBg:       '#F9FAFB',
+      itemHoverColor:    '#374151',
+      itemActiveBg:      '#EEF2FF',
+      activeBarBorderWidth: 0,
+      itemBorderRadius:  8,
+      itemPaddingInline: 14,
+      iconSize:          16,
+      fontSize:          13,
+    },
+    Card: {
+      headerBg:      '#FFFFFF',
+      extraColor:    '#6B7280',
+      paddingLG:     20,
+    },
+    Table: {
+      headerBg:            '#FFFFFF',
+      headerColor:         '#6B7280',
+      headerSortActiveBg:  '#FFFFFF',
+      headerSortHoverBg:   '#F9FAFB',
+      rowHoverBg:          '#F9FAFB',
+      rowSelectedBg:       '#EEF2FF',
+      rowSelectedHoverBg:  '#E0E7FF',
+      borderColor:         '#F3F4F6',
+      cellPaddingBlock:    11,
+      cellPaddingInline:   14,
+      fontSize:            13,
+    },
+    Button: {
+      borderRadius:  8,
+      fontWeight:    500,
+      paddingInline: 16,
+    },
+    Input: {
+      activeBorderColor: '#3B5BDB',
+      hoverBorderColor:  '#6B8EF0',
+    },
+    Tag: {
+      borderRadius: 9999,
+      paddingInline: 8,
+    },
+    Badge: {
+      colorBgContainer: '#3B5BDB',
+    },
+    Statistic: {
+      titleFontSize: 12,
+      contentFontSize: 22,
+    },
+    Alert: {
+      borderRadius: 10,
+      fontSize: 13,
+    },
+    Tabs: {
+      itemColor:         '#6B7280',
+      itemSelectedColor: '#3B5BDB',
+      inkBarColor:       '#3B5BDB',
+      itemHoverColor:    '#374151',
+    },
+    Modal: {
+      borderRadius: 12,
+    },
+    Select: {
+      optionSelectedBg: '#EEF2FF',
+    },
+    Descriptions: {
+      labelBg: '#F9FAFB',
+    },
+  },
+}

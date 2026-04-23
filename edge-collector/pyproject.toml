@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "chunbo-edge-collector"
+version = "1.0.0"
+description = "천보수산 현장 설비 Edge 데이터 수집기"
+authors = ["Chunbo MES Team"]
+python = "^3.11"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+paho-mqtt = "^2.1.0"
+pymodbus = "^3.7.0"
+asyncua = "^1.1.0"
+pyyaml = "^6.0.2"
+influxdb-client = { extras = ["async"], version = "^1.47.0" }
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.24.0"
+black = "^24.10.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
